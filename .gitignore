@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Production build & TypeScript build cache
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Environment variables & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*secret*.json
+.npmrc
+
+# Logs & Test coverage
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage/
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.local
