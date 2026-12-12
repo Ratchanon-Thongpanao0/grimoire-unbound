@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+
+  /* Natural Grounded Dark High Fantasy Palette (No Neon) */
+  --bg-abyss: #080a0f;
+  --bg-stone: #11151f;
+  --bg-slate: #181d29;
+  --bg-wood: #1c1714;
+
+  --gold-antique: #b89454;
+  --gold-burnished: #d9bc82;
+  --gold-dark: #6b522a;
+  --iron-dark: #2a303d;
+  --iron-rim: #4b5363;
+
+  --parchment-light: #e8dec8;
+  --parchment-mid: #c5b89e;
+  --parchment-ink: #1e1812;
+  --parchment-dim: #8a7f6d;
+
+  --crimson-wax: #8c2323;
+  --crimson-bright: #b83232;
+  --sapphire-mana: #2c5da9;
+  --emerald-heal: #2b8a64;
+
+  /* Typography */
+  --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Motion Scale */
+  --anim-scale: 1;
+
+  /* Tactile Shadows */
+  --shadow-heavy: 0 18px 40px rgba(0, 0, 0, 0.78), 0 4px 12px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 14px 28px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.6);
+  --inset-brass: inset 0 1px 0 rgba(217, 188, 130, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+[data-anim-speed='fast'] {
+  --anim-scale: 0.5;
+}
+
+[data-anim-speed='instant'],
+[data-reduced-motion='true'] {
+  --anim-scale: 0.01;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --anim-scale: 0.01;
+  }
+}

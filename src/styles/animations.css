@@ -1,0 +1,175 @@
+/* ==================== PURPOSEFUL, WEIGHTED GAME ANIMATIONS ==================== */
+/* Strictly NO shake/wiggle/jitter on cards (hover, hold, select, drag, retain). */
+
+@keyframes slowOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes subtleEmberDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(14px, -68px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes cinematicFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardDrawSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(-90px, 36px, 0) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rewardUnveil {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes damageFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.85);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -12px) scale(1.12);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -38px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -52px) scale(0.94);
+  }
+}
+
+@keyframes enemyImpact {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    filter: brightness(1);
+  }
+  25% {
+    transform: translate3d(-6px, 0, 0);
+    filter: brightness(1.45);
+  }
+  55% {
+    transform: translate3d(4px, 0, 0);
+    filter: brightness(1.15);
+  }
+}
+
+@keyframes heavyScreenShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-4px, 2px, 0);
+  }
+  50% {
+    transform: translate3d(4px, -2px, 0);
+  }
+  75% {
+    transform: translate3d(-2px, -1px, 0);
+  }
+}
+
+@keyframes summonMaterialize {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vfxImpact {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  30% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.32);
+  }
+}
+
+@keyframes bossPhaseReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+.anim-screen-shake {
+  animation: heavyScreenShake calc(240ms * var(--anim-scale)) ease-out;
+}
+
+.anim-hit-shake {
+  animation: enemyImpact calc(260ms * var(--anim-scale)) ease-out;
+}
+
+.anim-summon-rise {
+  animation: summonMaterialize calc(320ms * var(--anim-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-card-draw {
+  animation: cardDrawSlide calc(260ms * var(--anim-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-reward-reveal {
+  animation: rewardUnveil calc(340ms * var(--anim-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
