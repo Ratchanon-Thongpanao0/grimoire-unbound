@@ -1,8 +1,16 @@
-# Grimoire — Core Engine & Local Test Harness (v0.1)
+# Grimoire: Unbound — Fantasy Roguelike Deck Building Web Game
 
-ระบบแกนกลางของเกม **Grimoire** (Fantasy Roguelike Deck Building) ที่พัฒนาตาม `Grimoire_GDD_v0.1.md` และข้อมูลการ์ด 260 ใบจาก `Grimoire_Card_Database.xlsx` / `Grimoire_Card_Database.json`
+เกมการ์ดแนว **Dark High Fantasy Roguelike Deck Building** เล่นได้โดยตรงผ่านเว็บเบราว์เซอร์ พัฒนาตาม `Grimoire_GDD_v0.1.md` พร้อมการ์ดครบทั้ง **260 ใบ** จาก **12 ศาสตร์เวทมนตร์ + Neutral**
 
-> หมายเหตุ: ค่าพลังทั้งหมดเป็นต้นแบบ v0.1 ตาม GDD ยังไม่ถือว่าผ่านการ playtest/balance จริง และรอบนี้จัดทำเฉพาะ Game Engine + Local Test Harness (ไม่มี Landing Page, Auth, Multiplayer, งานภาพ, หรือ Deploy)
+- **Live Production:** https://grimoire-unbound.vercel.app/
+- **Repository:** https://github.com/Ratchanon-Thongpanao0/grimoire-unbound
+
+## ฟีเจอร์หลัก (Pre-Submission Build)
+- **Complete Gameplay Loop:** 3 Act × 8 ด่าน (Normal Battle, Elite Battle, Boss Battle Phase I/II, Shop, Rest Site, 9 Interactive Random Encounters, Card Rewards & Boss Relics)
+- **260 Cards & Centralized Keyword Database:** คำอธิบาย Keyword แบบ Inline บนตัวการ์ดทุกใบ (ครบ 34 Card Keywords + 3 Core Mechanics)
+- **How to Play (8-Chapter Grimoire Codex):** คู่มือผู้เริ่มต้นพร้อมสารบัญ, เปรียบเทียบการ์ดปกติ/อัปเกรด, คู่มือ 13 ศาสตร์เวท และสารานุกรม Keyword ค้นหาได้
+- **14-Step Interactive Tutorial:** สนามฝึกซ้อมแยกจาก Run จริง ให้ทดลองโจมตี ป้องกัน ใช้ Keyword และทำ Combo จริง
+- **Gothic Illuminated Grimoire UI:** รองรับ Desktop, Compact (`915×632`) และ Mobile (`390×844`) พร้อมระบบ Auto-save ผ่าน LocalStorage และ Local Test Harness ใต้ Developer Mode
 
 ## ความต้องการของระบบ
 - Node.js LTS (ทดสอบบน `v24.21.0`) และ npm (`11.19.0`)
