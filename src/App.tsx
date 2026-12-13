@@ -8,9 +8,12 @@ import {
   enterMapNode,
   finishCombatInRun,
   leaveShop,
+  openEncounterOffer,
   removeCardInShop,
   resolveBossRelicChoice,
   resolveCardOffer,
+  resolveEncounterAction,
+  resolveEncounterCardPick,
   resolveRestSite,
   serializeRunState,
   upgradeCardInShop,
@@ -216,12 +219,20 @@ export default function App() {
       return (
         <EncounterScreen
           run={activeRun}
-          onLeaveEncounter={() => {
+          onOpenOffer={() => {
             const w = cloneRun(activeRun);
-            w.pendingEncounterId = null;
-            const node = w.mapNodes.find((n) => n.nodeId === w.currentNodeId);
-            if (node) node.completed = true;
-            commitRun(w);
+            const res = openEncounterOffer(w);
+            if (res.ok) commitRun(w);
+          }}
+          onPickOfferCard={(cardId) => {
+            const w = cloneRun(activeRun);
+            const res = resolveEncounterCardPick(w, cardId);
+            if (res.ok) commitRun(w);
+          }}
+          onAction={(action, cardInstanceId) => {
+            const w = cloneRun(activeRun);
+            const res = resolveEncounterAction(w, action, cardInstanceId);
+            if (res.ok) commitRun(w);
           }}
         />
       );

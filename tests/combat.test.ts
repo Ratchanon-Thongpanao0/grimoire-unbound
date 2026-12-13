@@ -457,4 +457,71 @@ describe('Combat Engine & GDD Section 11 Rules', () => {
     expect(enemy.curseTriggeredThisRound).toBe(true);
     expect(enemy.curse).toBe(3); // Curse stays on enemy
   });
+
+  it('NTR-18 Emergency Lesson honors chosen real hand card to Exhaust + draw 2, or skip without Exhaust/draw', () => {
+    const { enemies } = createEncounterEnemies(['moss_sentry'], 0);
+    const makeDeck = () => [
+      makeCard('NTR-18', 1),
+      makeCard('NTR-01', 2),
+      makeCard('NTR-02', 3),
+      makeCard('NTR-01', 4),
+      makeCard('NTR-01', 5),
+      makeCard('NTR-02', 6),
+      makeCard('NTR-02', 7),
+    ];
+
+    // Case 1: Choose specific card (NTR-02 seq 3) to Exhaust -> goes to exhaustPile & draws 2
+    const combat1 = createCombatState({
+      act: 1,
+      fightIndexInAct: 3,
+      roomType: 'Normal',
+      seal: 0,
+      playerHp: 64,
+      playerMaxHp: 64,
+      baseMana: 3,
+      deck: makeDeck(),
+      enemies: enemies.map((e) => ({ ...e })),
+      relics: [],
+      rng: createRngState('ntr18-pick'),
+    });
+    // Guarantee NTR-18 and a target card are in hand
+    const ntr18 = [...combat1.hand, ...combat1.drawPile].find((c) => c.cardId === 'NTR-18')!;
+    if (!combat1.hand.includes(ntr18)) {
+      combat1.drawPile = combat1.drawPile.filter((c) => c !== ntr18);
+      combat1.hand.push(ntr18);
+    }
+    const chosenTarget = combat1.hand.find((c) => c.instanceId !== ntr18.instanceId && !c.temporary)!;
+    const drawBefore = combat1.drawPile.length;
+    const res1 = playCard(combat1, ntr18.instanceId, { targetHandInstanceId: chosenTarget.instanceId });
+    expect(res1.ok).toBe(true);
+    expect(combat1.player.block).toBe(6);
+    expect(combat1.exhaustPile.some((c) => c.instanceId === chosenTarget.instanceId)).toBe(true);
+    expect(combat1.drawPile.length).toBe(Math.max(0, drawBefore - 2));
+
+    // Case 2: Skip optional Exhaust (targetHandInstanceId: '') -> grants Block 6, exhausts nothing, draws 0
+    const combat2 = createCombatState({
+      act: 1,
+      fightIndexInAct: 3,
+      roomType: 'Normal',
+      seal: 0,
+      playerHp: 64,
+      playerMaxHp: 64,
+      baseMana: 3,
+      deck: makeDeck(),
+      enemies: enemies.map((e) => ({ ...e })),
+      relics: [],
+      rng: createRngState('ntr18-skip'),
+    });
+    const ntr18b = [...combat2.hand, ...combat2.drawPile].find((c) => c.cardId === 'NTR-18')!;
+    if (!combat2.hand.includes(ntr18b)) {
+      combat2.drawPile = combat2.drawPile.filter((c) => c !== ntr18b);
+      combat2.hand.push(ntr18b);
+    }
+    const drawBefore2 = combat2.drawPile.length;
+    const res2 = playCard(combat2, ntr18b.instanceId, { targetHandInstanceId: '' });
+    expect(res2.ok).toBe(true);
+    expect(combat2.player.block).toBe(6);
+    expect(combat2.exhaustPile.length).toBe(0);
+    expect(combat2.drawPile.length).toBe(drawBefore2);
+  });
 });

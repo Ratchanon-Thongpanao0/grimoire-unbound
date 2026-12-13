@@ -27,6 +27,7 @@ export function CardRewardScreen({
   const skipGold = run.relics.includes('copper_purse') ? 13 : 8;
 
   const selectedDef = selectedId ? getCardDef(selectedId) : null;
+  const isRelicStep = (!offer || offer.resolved) && Boolean(bossRelics);
 
   return (
     <div
@@ -67,7 +68,7 @@ export function CardRewardScreen({
               marginBottom: 6,
             }}
           >
-            DISCOVERED SPELLS
+            {isRelicStep ? 'BOSS RELIC REWARD' : 'DISCOVERED SPELLS'}
           </div>
           <h2
             style={{
@@ -79,11 +80,17 @@ export function CardRewardScreen({
               textShadow: '0 4px 18px rgba(0, 0, 0, 0.9)',
             }}
           >
-            Spoils of Victory
+            {isRelicStep ? 'Relics of the Sanctum' : 'Spoils of Victory'}
           </h2>
           <div style={{ fontSize: 13.5, color: 'var(--parchment-mid)', marginTop: 8 }}>
-            ได้รับ <strong style={{ color: '#f3d796' }}>+{offer?.goldAwarded ?? 0} Gold</strong> (รวม {run.gold} Gold) •
-            เลือกคาถา 1 ใบเข้าสู่คัมภีร์ของคุณ
+            {isRelicStep ? (
+              <>เลือก Boss Relic 1 ชิ้นเพื่อเสริมพลังถาวรตลอดการผจญภัย หรือกดข้าม</>
+            ) : (
+              <>
+                ได้รับ <strong style={{ color: '#f3d796' }}>+{offer?.goldAwarded ?? 0} Gold</strong> (รวม {run.gold} Gold) •
+                เลือกคาถา 1 ใบเข้าสู่คัมภีร์ของคุณ
+              </>
+            )}
           </div>
         </div>
 
@@ -113,7 +120,7 @@ export function CardRewardScreen({
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
-                      gap: 10,
+                      gap: 16,
                     }}
                   >
                     <div
@@ -136,7 +143,7 @@ export function CardRewardScreen({
 
                     <div
                       style={{
-                        transform: isSelected ? 'translateY(-10px) scale(1.04)' : 'none',
+                        transform: isSelected ? 'translateY(-6px) scale(1.03)' : 'none',
                         transition: 'transform 140ms ease',
                       }}
                     >

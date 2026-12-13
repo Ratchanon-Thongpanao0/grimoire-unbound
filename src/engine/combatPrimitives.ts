@@ -238,6 +238,10 @@ export function drawCards(state: CombatState, count: number, isBaseDraw = false)
       state.player.bonusDrawCountThisTurn += 1;
     }
   }
+  if (drawn.length > 0) {
+    const names = drawn.map((c) => getCardDef(c.cardId).name).join(', ');
+    logCombat(state, `จั่ว ${drawn.length} ใบ (${names})`);
+  }
   return drawn;
 }
 
@@ -1136,6 +1140,7 @@ export function discardHandCard(state: CombatState, instanceId: string): CardIns
   if (!card.temporary) {
     state.discardPile.push(card);
   }
+  logCombat(state, `ทิ้ง ${getCardDef(card.cardId).name} ลง Discard`);
   return card;
 }
 
@@ -1148,6 +1153,7 @@ export function exhaustHandCard(state: CombatState, instanceId: string): CardIns
   if (!card.temporary) {
     state.exhaustPile.push(card);
   }
+  logCombat(state, `Exhaust ${getCardDef(card.cardId).name}`);
   return card;
 }
 

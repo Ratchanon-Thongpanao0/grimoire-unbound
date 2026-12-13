@@ -436,10 +436,11 @@ select {
   z-index: 8;
 }
 
-/* ==================== RPG BATTLE ARENA (SINGLE-VIEWPORT DESKTOP) ==================== */
+/* ==================== RPG BATTLE ARENA (SINGLE-VIEWPORT ALL SIZES) ==================== */
 .battle-root {
   height: 100vh;
-  max-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -463,11 +464,20 @@ select {
   min-height: 0;
   position: relative;
   display: grid;
-  grid-template-columns: 260px 1fr 1.35fr;
+  grid-template-columns: 240px 1fr 1.45fr;
   align-items: end;
-  gap: 16px;
-  padding: 12px 34px 20px;
+  gap: 14px;
+  padding: 10px 28px 14px;
   z-index: 2;
+}
+
+.battle-center-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 12px;
 }
 
 /* Grounded Character Stand (NO heavy card-dashboard box!) */
@@ -476,12 +486,78 @@ select {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
+}
+
+.hero-figure {
+  position: relative;
+  width: 164px;
+  height: 204px;
+  flex-shrink: 0;
+}
+
+.hero-block-badge {
+  position: absolute;
+  right: -6px;
+  bottom: 12px;
+  width: 44px;
+  height: 48px;
+  background: linear-gradient(180deg, #2c5da9 0%, #152b52 100%);
+  border: 2px solid var(--gold-burnished);
+  border-radius: 6px 6px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+}
+
+.hero-stats {
+  width: 204px;
+  margin-top: 4px;
+}
+
+.enemies-row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.enemy-stand {
+  width: 176px;
+}
+
+.enemy-stand-boss {
+  width: 230px;
+}
+
+.enemy-figure {
+  position: relative;
+  width: 156px;
+  height: 186px;
+}
+
+.enemy-figure-boss {
+  position: relative;
+  width: 204px;
+  height: 238px;
+}
+
+.enemy-intent-crest {
+  margin-bottom: 5px;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
+  white-space: nowrap;
 }
 
 .combatant-shadow {
-  width: 140px;
-  height: 22px;
+  width: 130px;
+  height: 20px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
   margin-top: -12px;
@@ -489,15 +565,49 @@ select {
 }
 
 .battle-bottom-dock {
-  height: 282px;
+  height: 274px;
   flex-shrink: 0;
   position: relative;
   display: grid;
-  grid-template-columns: 156px 1fr 164px;
+  grid-template-columns: 150px 1fr 158px;
   align-items: end;
-  padding: 0 20px 10px;
+  padding: 0 18px 8px;
   background: linear-gradient(180deg, transparent 0%, rgba(7, 9, 15, 0.75) 38%, rgba(6, 8, 13, 0.98) 100%);
   z-index: 15;
+}
+
+.battle-piles-left,
+.battle-piles-right {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 8px;
+}
+
+.battle-endturn-btn {
+  min-height: 50px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.battle-mobile-bar {
+  display: none;
+}
+
+/* Shop 5-card single row on wide screens so Relics & Services stay above the fold */
+.shop-cards-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  justify-items: center;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 1080px) {
+  .shop-cards-row {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
 }
 
 /* Natural Stable Hand Fan (Hover wrapper stays stationary so ZERO flickering!) */
@@ -614,12 +724,12 @@ select {
   padding: 20px;
 }
 
-/* School Icon Tab Bar (Collection) */
+/* School Icon Tab Bar (Collection — wraps cleanly so all 13 schools stay visible at 915px+) */
 .school-tab-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
   padding: 4px 2px 8px;
 }
 
@@ -650,35 +760,257 @@ select {
   color: #fff6df;
 }
 
-/* ==================== RESPONSIVE MOBILE OVERRIDES ==================== */
-@media (max-width: 960px) {
-  .battle-root {
+/* ==================== RESPONSIVE COMPACT LANDSCAPE (e.g. 915 x 632) ==================== */
+@media (max-width: 1020px) and (min-width: 640px) {
+  .run-topbar {
     height: auto;
-    min-height: 100vh;
-    max-height: none;
-    overflow-y: auto;
+    min-height: 36px;
+    padding: 4px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .battle-stage {
+    grid-template-columns: 174px minmax(80px, 0.6fr) 1.8fr;
+    gap: 8px;
+    padding: 6px 12px 6px;
+    align-items: end;
+  }
+
+  .hero-figure {
+    width: 82px;
+    height: 98px;
+  }
+
+  .hero-block-badge {
+    width: 34px;
+    height: 38px;
+    right: -4px;
+    bottom: 4px;
+  }
+
+  .hero-stats {
+    width: 168px;
+    margin-top: 2px;
+  }
+
+  .enemies-row {
+    gap: 8px;
+  }
+
+  .enemy-stand {
+    width: 126px;
+  }
+
+  .enemy-stand-boss {
+    width: 162px;
+  }
+
+  .enemy-figure {
+    width: 78px;
+    height: 92px;
+  }
+
+  .enemy-figure-boss {
+    width: 104px;
+    height: 120px;
+  }
+
+  .enemy-intent-crest {
+    font-size: 10.5px;
+    padding: 2px 6px;
+    margin-bottom: 3px;
+  }
+
+  .combatant-shadow {
+    width: 78px;
+    height: 12px;
+    margin-top: -6px;
+  }
+
+  .battle-bottom-dock {
+    height: 214px;
+    grid-template-columns: 108px minmax(0, 1fr) 114px;
+    padding: 0 10px 6px;
+    gap: 6px;
+  }
+
+  .battle-bottom-dock .g-card {
+    width: 138px;
+    height: 184px;
+    padding: 5px;
+  }
+
+  .battle-bottom-dock .g-card-art {
+    height: 54px;
+  }
+
+  .battle-bottom-dock .g-card-desc {
+    font-size: 9.6px;
+    padding: 4px 5px;
+  }
+
+  .hand-fan-wrap {
+    height: 204px;
+    min-width: 0;
+    padding-bottom: 10px;
+  }
+
+  .hand-card-anchor {
+    margin-left: -24px;
+    padding-top: 4px;
+  }
+
+  .battle-endturn-btn {
+    min-height: 40px;
+    font-size: 13px;
+  }
+}
+
+/* ==================== RESPONSIVE MOBILE PORTRAIT (e.g. 390 x 844) ==================== */
+@media (max-width: 639px) {
+  .run-topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 5px 8px;
+    gap: 5px;
   }
 
   .battle-stage {
     grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    align-content: space-between;
     align-items: center;
-    padding: 14px 12px 10px;
-    gap: 16px;
+    padding: 6px 8px 4px;
+    gap: 6px;
+    overflow-y: auto;
+  }
+
+  /* Put Enemies on top, Allies in middle, Compact Hero row near hand */
+  .enemies-row {
+    order: 1;
+    gap: 6px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .battle-center-col {
+    order: 2;
+    padding-bottom: 0;
+    gap: 4px;
+  }
+
+  .hero-stand {
+    order: 3;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 4px 8px;
+    background: rgba(8, 10, 16, 0.55);
+    border-radius: 6px;
+  }
+
+  .hero-stand .combatant-shadow {
+    display: none;
+  }
+
+  .hero-figure {
+    width: 58px;
+    height: 70px;
+  }
+
+  .hero-block-badge {
+    width: 30px;
+    height: 32px;
+    right: -4px;
+    bottom: 2px;
+  }
+
+  .hero-stats {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .enemy-stand {
+    width: 112px;
+    min-width: 0;
+    flex: 1 1 0;
+    max-width: 126px;
+  }
+
+  .enemy-stand-boss {
+    width: 158px;
+  }
+
+  .enemy-figure {
+    width: 66px;
+    height: 76px;
+  }
+
+  .enemy-figure-boss {
+    width: 96px;
+    height: 112px;
+  }
+
+  .enemy-intent-crest {
+    font-size: 10px;
+    padding: 2px 5px;
+    margin-bottom: 3px;
+  }
+
+  .combatant-shadow {
+    width: 64px;
+    height: 10px;
+    margin-top: -6px;
   }
 
   .battle-bottom-dock {
     height: auto;
     grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 8px 12px 18px;
+    gap: 6px;
+    padding: 4px 8px 8px;
+    background: linear-gradient(180deg, rgba(6, 8, 13, 0.75) 0%, rgba(6, 8, 13, 0.99) 24%);
+  }
+
+  .battle-piles-left,
+  .battle-piles-right {
+    display: none;
+  }
+
+  .battle-mobile-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
   }
 
   .hand-fan-wrap {
-    height: auto;
+    height: 214px;
+    min-width: 0;
+    align-items: center;
     justify-content: flex-start;
     overflow-x: auto;
-    padding: 16px 8px 8px;
-    gap: 12px;
+    padding: 12px 6px 6px;
+    gap: 8px;
+  }
+
+  .battle-bottom-dock .g-card {
+    width: 142px;
+    height: 192px;
+    padding: 5px;
+  }
+
+  .battle-bottom-dock .g-card-art {
+    height: 60px;
+  }
+
+  .battle-bottom-dock .g-card-desc {
+    font-size: 9.8px;
+    padding: 4px 5px;
   }
 
   .hand-card-anchor {
@@ -689,11 +1021,5 @@ select {
 
   .hand-card-mover {
     transform: none !important;
-  }
-
-  .run-topbar {
-    height: auto;
-    flex-wrap: wrap;
-    padding: 8px 12px;
   }
 }

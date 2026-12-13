@@ -127,20 +127,27 @@ export function FloatingEventLabel({ event }: { event: CombatAnimEvent }) {
       ? '#34d399'
       : event.kind === 'block_gain'
         ? '#38bdf8'
-        : event.kind === 'evasion_dodge'
-          ? '#f472b6'
-          : event.kind === 'status_apply'
-            ? '#bae6fd'
-            : '#f87171';
+        : event.kind === 'card_draw_fx'
+          ? '#f3d796'
+          : event.kind === 'evasion_dodge'
+            ? '#f472b6'
+            : event.kind === 'status_apply'
+              ? '#bae6fd'
+              : '#f87171';
 
   return (
     <div
       style={{
         position: 'absolute',
         left: '50%',
-        top: '28%',
+        top: event.kind === 'card_draw_fx' ? '14%' : '28%',
         fontFamily: 'var(--font-display)',
-        fontSize: event.kind === 'damage_enemy' || event.kind === 'damage_player' ? 28 : 20,
+        fontSize:
+          event.kind === 'damage_enemy' || event.kind === 'damage_player'
+            ? 28
+            : event.kind === 'card_draw_fx'
+              ? 15
+              : 20,
         fontWeight: 800,
         color,
         textShadow: '0 3px 10px rgba(0,0,0,0.95), 0 0 14px rgba(0,0,0,0.8)',
@@ -151,6 +158,38 @@ export function FloatingEventLabel({ event }: { event: CombatAnimEvent }) {
       }}
     >
       {event.label}
+    </div>
+  );
+}
+
+export function TurnPhaseBanner({ activeEvent }: MagicVfxOverlayProps) {
+  if (!activeEvent || activeEvent.kind !== 'turn_banner') return null;
+  const isEnemy = activeEvent.label?.includes('ENEMY');
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top: 68,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        pointerEvents: 'none',
+        zIndex: 78,
+        padding: '7px 32px',
+        borderTop: `1.5px solid ${isEnemy ? '#dc5252' : 'var(--gold-burnished)'}`,
+        borderBottom: `1.5px solid ${isEnemy ? '#dc5252' : 'var(--gold-burnished)'}`,
+        background: isEnemy
+          ? 'linear-gradient(90deg, transparent, rgba(72, 14, 18, 0.94), transparent)'
+          : 'linear-gradient(90deg, transparent, rgba(18, 16, 28, 0.94), transparent)',
+        fontFamily: 'var(--font-display)',
+        fontSize: 18,
+        fontWeight: 800,
+        letterSpacing: '0.14em',
+        color: isEnemy ? '#fecaca' : '#f3d796',
+        textShadow: '0 2px 8px rgba(0,0,0,0.95)',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {activeEvent.label}
     </div>
   );
 }

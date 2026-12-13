@@ -345,10 +345,13 @@ export default function TestHarness({ onExit }: { onExit?: () => void }) {
       {/* ==================== TAB 1: COMBAT HARNESS ==================== */}
       {tab === 'combat' && (
         <div>
-          <div className="panel">
-            <div className="row" style={{ justifyContent: 'space-between' }}>
+          {/* 1 • SETUP GROUP */}
+          <div className="panel" style={{ borderColor: 'rgba(184, 148, 84, 0.45)' }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', color: '#d9bc82', textTransform: 'uppercase', marginBottom: 8 }}>
+              1 • Sandbox Setup
+            </div>
+            <div className="row" style={{ justifyContent: 'space-between', gap: 10 }}>
               <div className="row">
-                <strong>Sandbox Setup:</strong>
                 <input
                   value={combatSeed}
                   onChange={(e) => setCombatSeed(e.target.value)}
@@ -377,7 +380,7 @@ export default function TestHarness({ onExit }: { onExit?: () => void }) {
                   <option value={5}>Seal V</option>
                 </select>
                 <button className="btn btn-primary" onClick={() => startSandboxCombat()}>
-                  Start Sandbox Fight
+                  Start Fight
                 </button>
               </div>
               <div className="row">
@@ -414,7 +417,7 @@ export default function TestHarness({ onExit }: { onExit?: () => void }) {
                     startSandboxCombat(updated);
                   }}
                 >
-                  + Add to Deck &amp; Restart
+                  + Add Card
                 </button>
                 <button
                   className="btn"
@@ -424,10 +427,14 @@ export default function TestHarness({ onExit }: { onExit?: () => void }) {
                     startSandboxCombat(deck);
                   }}
                 >
-                  Reset Starter (10)
+                  Reset Deck (10)
                 </button>
               </div>
             </div>
+          </div>
+
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', color: '#94a3b8', textTransform: 'uppercase', margin: '10px 0 6px' }}>
+            2 • Battle Tools &amp; State
           </div>
 
           {run.activeCombat && (

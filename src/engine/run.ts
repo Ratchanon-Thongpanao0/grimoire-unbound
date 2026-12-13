@@ -7,7 +7,7 @@ import {
   NORMAL_ROOMS,
 } from './enemies.ts';
 import { BOSS_RELICS, STANDARD_RELICS } from './relics.ts';
-import { generateCardRewardOffer } from './rewards.ts';
+import { generateCardRewardOffer, generateEncounterCardOffer } from './rewards.ts';
 import { createRngState, nextInt, pickUniform, pickWeighted, shuffleInPlace } from './rng.ts';
 import type {
   CardInstance,
@@ -123,6 +123,7 @@ export function createNewRun(seed: string, seal: SealLevel = 0): RunState {
     pendingBossRelicChoices: null,
     pendingShop: null,
     pendingEncounterId: null,
+    pendingEncounterOffer: null,
     status: 'in_progress',
     nextInstanceSeq: nextSeq,
   };
@@ -287,6 +288,7 @@ export function enterMapNode(run: RunState, nodeId: string): { ok: boolean; reas
     );
     run.usedEncounters.push(picked.encounterId);
     run.pendingEncounterId = picked.encounterId;
+    run.pendingEncounterOffer = null;
   } else if (node.roomType === 'Rest') {
     // Rest Site resolved by player choice
   }
@@ -598,6 +600,209 @@ export function resolveRestSite(run: RunState, action: 'heal' | 'upgrade' | 'lea
 
   node.completed = true;
   return true;
+}
+
+function finishEncounterNode(run: RunState): void {
+  run.pendingEncounterId = null;
+  run.pendingEncounterOffer = null;
+  const node = run.mapNodes.find((n) => n.nodeId === run.currentNodeId);
+  if (node) node.completed = true;
+}
+
+export function openEncounterOffer(run: RunState): { ok: boolean; reason?: string } {
+  const encId = run.pendingEncounterId;
+  if (!encId) return { ok: false, reason: 'ไม่มี Encounter ที่เปิดอยู่' };
+  if (run.pendingEncounterOffer && !run.pendingEncounterOffer.resolved) {
+    return { ok: true };
+  }
+
+  let mode: 'common_foundation' | 'uncommon_equal' | 'rare_equal' | 'broken_sigil' | null = null;
+  if (encId === 'lost_satchel') {
+    mode = 'common_foundation';
+  } else if (encId === 'wellspring_of_echoes') {
+    if (run.hp <= 6) return { ok: false, reason: 'HP ไม่เพียงพอ (ต้องมีมากกว่า 6 HP)' };
+    run.hp -= 6;
+    mode = 'uncommon_equal';
+  } else if (encId === 'oath_of_embers') {
+    mode = 'rare_equal';
+  } else if (encId === 'broken_sigil') {
+    if (run.gold < 25) return { ok: false, reason: 'Gold ไม่พอ (ต้องใช้ 25 Gold)' };
+    run.gold -= 25;
+    mode = 'broken_sigil';
+  }
+
+  if (!mode) return { ok: false, reason: 'Encounter นี้ไม่มีข้อเสนอการ์ด' };
+
+  run.pendingEncounterOffer = generateEncounterCardOffer({
+    offerId: `enc_${encId}_a${run.act}_s${run.stage}`,
+    act: run.act,
+    mode,
+    rng: run.rng,
+  });
+  return { ok: true };
+}
+
+export function resolveEncounterCardPick(run: RunState, pickedCardId: string | null): { ok: boolean; reason?: string } {
+  const encId = run.pendingEncounterId;
+  const offer = run.pendingEncounterOffer;
+  if (!encId || !offer || offer.resolved) {
+    return { ok: false, reason: 'ไม่มีข้อเสนอการ์ดใน Encounter' };
+  }
+
+  if (pickedCardId) {
+    if (!offer.slots.some((s) => s.cardId === pickedCardId)) {
+      return { ok: false, reason: 'การ์ดที่เลือกไม่อยู่ในข้อเสนอ' };
+    }
+    if (encId === 'oath_of_embers') {
+      if (run.hp <= 8) return { ok: false, reason: 'HP ไม่เพียงพอ (ต้องมีมากกว่า 8 HP เพื่อยืนยันรับการ์ด)' };
+      run.hp -= 8;
+    }
+    const inst: CardInstance = {
+      instanceId: `c_${run.nextInstanceSeq++}`,
+      cardId: pickedCardId,
+      upgraded: false,
+      temporary: false,
+      tempCostDelta: 0,
+      retainedLastTurn: false,
+      retainedThisTurn: false,
+      recalledThisFight: false,
+    };
+    run.deck.push(inst);
+    offer.pickedCardId = pickedCardId;
+  } else {
+    offer.skipped = true;
+  }
+
+  offer.resolved = true;
+  finishEncounterNode(run);
+  return { ok: true };
+}
+
+export type EncounterActionId =
+  | 'leave'
+  | 'take_gold'
+  | 'heal'
+  | 'upgrade_card'
+  | 'remove_card'
+  | 'upgrade_random_common'
+  | 'buy_relic';
+
+export function resolveEncounterAction(
+  run: RunState,
+  action: EncounterActionId,
+  cardInstanceId?: string,
+): { ok: boolean; reason?: string } {
+  const encId = run.pendingEncounterId;
+  if (!encId) return { ok: false, reason: 'ไม่มี Encounter ที่เปิดอยู่' };
+
+  if (action === 'leave') {
+    finishEncounterNode(run);
+    return { ok: true };
+  }
+
+  switch (encId) {
+    case 'tallow_scribe': {
+      if (action !== 'upgrade_card') return { ok: false, reason: 'ตัวเลือกไม่ถูกต้อง' };
+      if (run.hp <= 5) return { ok: false, reason: 'HP ไม่เพียงพอ (ต้องมีมากกว่า 5 HP)' };
+      const card = run.deck.find((c) => c.instanceId === cardInstanceId && !c.upgraded);
+      if (!card) return { ok: false, reason: 'ไม่พบการ์ดที่อัปเกรดได้' };
+      run.hp -= 5;
+      card.upgraded = true;
+      finishEncounterNode(run);
+      return { ok: true };
+    }
+    case 'lost_satchel': {
+      if (action !== 'take_gold' || run.pendingEncounterOffer) {
+        return { ok: false, reason: 'ไม่สามารถรับ Gold หลังจากเปิดกระเป๋าแล้ว' };
+      }
+      run.gold += 10;
+      finishEncounterNode(run);
+      return { ok: true };
+    }
+    case 'broken_writ': {
+      if (action === 'take_gold') {
+        run.gold += 10;
+        finishEncounterNode(run);
+        return { ok: true };
+      }
+      if (action === 'remove_card') {
+        if (run.gold < 20) return { ok: false, reason: 'Gold ไม่พอ (ต้องใช้ 20 Gold)' };
+        if (run.deck.length <= 8) return { ok: false, reason: 'ขนาดเด็คขั้นต่ำคือ 8 ใบ' };
+        const idx = run.deck.findIndex((c) => c.instanceId === cardInstanceId);
+        if (idx < 0) return { ok: false, reason: 'ไม่พบการ์ดที่เลือก' };
+        run.gold -= 20;
+        run.deck.splice(idx, 1);
+        finishEncounterNode(run);
+        return { ok: true };
+      }
+      return { ok: false, reason: 'ตัวเลือกไม่ถูกต้อง' };
+    }
+    case 'blank_reliquary': {
+      if (action !== 'buy_relic') return { ok: false, reason: 'ตัวเลือกไม่ถูกต้อง' };
+      if (run.gold < 65) return { ok: false, reason: 'Gold ไม่พอ (ต้องใช้ 65 Gold)' };
+      const owned = new Set(run.relics);
+      const uncPool = STANDARD_RELICS.filter((r) => r.rarity === 'Uncommon' && !owned.has(r.relicId));
+      const rarePool = STANDARD_RELICS.filter((r) => r.rarity === 'Rare' && !owned.has(r.relicId));
+      if (uncPool.length === 0 && rarePool.length === 0) {
+        return { ok: false, reason: 'คุณมี Relic ครบทั้งหมดแล้ว' };
+      }
+      const targetRarity = pickWeighted(
+        run.rng,
+        'encounter',
+        ['Uncommon', 'Rare'] as const,
+        (r) => (r === 'Rare' ? (rarePool.length > 0 ? 20 : 0) : uncPool.length > 0 ? 80 : 0),
+      );
+      const chosenPool = targetRarity === 'Rare' && rarePool.length > 0 ? rarePool : uncPool;
+      const relic = pickUniform(run.rng, 'encounter', chosenPool);
+      run.gold -= 65;
+      run.relics.push(relic.relicId);
+      finishEncounterNode(run);
+      return { ok: true };
+    }
+    case 'wayside_spring': {
+      if (action === 'heal') {
+        run.hp = Math.min(run.maxHp, run.hp + 10);
+        finishEncounterNode(run);
+        return { ok: true };
+      }
+      if (action === 'take_gold') {
+        run.gold += 12;
+        finishEncounterNode(run);
+        return { ok: true };
+      }
+      return { ok: false, reason: 'ตัวเลือกไม่ถูกต้อง' };
+    }
+    case 'folded_letter': {
+      if (action === 'take_gold') {
+        run.gold += 15;
+        finishEncounterNode(run);
+        return { ok: true };
+      }
+      if (action === 'upgrade_random_common') {
+        const upgradableCommons = run.deck.filter(
+          (c) => !c.upgraded && getCardDef(c.cardId).rarity === 'Common',
+        );
+        if (upgradableCommons.length === 0) {
+          return { ok: false, reason: 'ไม่มีการ์ด Common ที่อัปเกรดได้ในเด็ค' };
+        }
+        const picked = pickUniform(run.rng, 'encounter', upgradableCommons);
+        picked.upgraded = true;
+        finishEncounterNode(run);
+        return { ok: true };
+      }
+      return { ok: false, reason: 'ตัวเลือกไม่ถูกต้อง' };
+    }
+    case 'broken_sigil': {
+      if (action !== 'take_gold' || run.pendingEncounterOffer) {
+        return { ok: false, reason: 'ไม่สามารถรับ Gold หลังจากเปิดข้อเสนอแล้ว' };
+      }
+      run.gold += 8;
+      finishEncounterNode(run);
+      return { ok: true };
+    }
+    default:
+      return { ok: false, reason: 'ตัวเลือกไม่รองรับใน Encounter นี้' };
+  }
 }
 
 export function serializeRunState(run: RunState): string {

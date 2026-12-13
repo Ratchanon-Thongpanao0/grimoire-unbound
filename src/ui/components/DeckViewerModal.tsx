@@ -25,10 +25,25 @@ export function DeckViewerModal({
 }: DeckViewerModalProps) {
   const [inspectCard, setInspectCard] = useState<CardInstance | null>(null);
 
+  // When browsing (non-selectable), stack identical copies with a count badge so 10-card decks scan without scrolling
+  const groupedEntries = (() => {
+    if (selectable) {
+      return cards.map((card) => ({ card, count: 1 }));
+    }
+    const map = new Map<string, { card: CardInstance; count: number }>();
+    for (const c of cards) {
+      const key = `${c.cardId}_${c.upgraded ? '1' : '0'}_${c.temporary ? '1' : '0'}`;
+      const existing = map.get(key);
+      if (existing) existing.count += 1;
+      else map.set(key, { card: c, count: 1 });
+    }
+    return Array.from(map.values());
+  })();
+
   return (
     <ModalFrame
       title={title}
-      subtitle={`จำนวนการ์ดทั้งหมด ${cards.length} ใบ${selectable ? ' — คลิกการ์ดที่ต้องการเลือก' : ' — คลิกเพื่อดูรายละเอียด'}`}
+      subtitle={`จำนวนการ์ดทั้งหมด ${cards.length} ใบ${selectable ? ' — คลิกการ์ดที่ต้องการเลือก' : ` (${groupedEntries.length} แบบ) — คลิกเพื่อดูรายละเอียด`}`}
       onClose={onClose}
       maxWidth={960}
     >
@@ -46,12 +61,12 @@ export function DeckViewerModal({
             paddingTop: 6,
           }}
         >
-          {cards.map((c) => {
+          {groupedEntries.map(({ card: c, count }) => {
             const canPick = !filterSelectable || filterSelectable(c);
             return (
               <div
                 key={c.instanceId}
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
+                style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
               >
                 <GrimoireCard
                   card={c}
@@ -65,6 +80,27 @@ export function DeckViewerModal({
                     }
                   }}
                 />
+                {count > 1 && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: -6,
+                      right: -6,
+                      padding: '2px 7px',
+                      borderRadius: 999,
+                      background: 'linear-gradient(180deg, #b89454 0%, #6d5223 100%)',
+                      border: '1px solid #f3d796',
+                      color: '#fff8e8',
+                      fontFamily: 'var(--font-display)',
+                      fontSize: 11.5,
+                      fontWeight: 800,
+                      boxShadow: '0 3px 8px rgba(0,0,0,0.8)',
+                      zIndex: 10,
+                    }}
+                  >
+                    ×{count}
+                  </span>
+                )}
                 {selectable && canPick && onSelectCard && (
                   <button
                     className="g-btn g-btn-gold"

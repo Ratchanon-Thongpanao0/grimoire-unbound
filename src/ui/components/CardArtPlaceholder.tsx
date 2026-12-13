@@ -210,23 +210,75 @@ export function CardArtPlaceholder({
 
         {school === 'Neutral' && (
           <>
-            {/* Weathered Grimoire Scroll, Brass Compass & Quill */}
-            <rect x="52" y="28" width="116" height="78" rx="4" fill="#2c241b" stroke="#b89454" strokeWidth="1.4" transform={`rotate(${flip * 4} 110 67)`} />
-            <line x1="68" y1="48" x2="150" y2="48" stroke="#8a7f6d" strokeWidth="1.2" opacity="0.55" />
-            <line x1="68" y1="62" x2="144" y2="62" stroke="#8a7f6d" strokeWidth="1.2" opacity="0.45" />
-            <line x1="68" y1="76" x2="132" y2="76" stroke="#8a7f6d" strokeWidth="1.2" opacity="0.4" />
-            <circle cx="144" cy="86" r="11" fill="#8c2323" stroke="#d9bc82" strokeWidth="1.2" />
+            {cardType === 'Attack' ? (
+              /* Rune Dart / Arcane Bolt: Streaking Engraved Silver Spear */
+              <>
+                <line x1="26" y1="108" x2="176" y2="28" stroke="#d9bc82" strokeWidth="2.6" strokeLinecap="round" />
+                <polygon points="188,22 162,26 172,44" fill="#f5ead3" stroke="#b89454" strokeWidth="1.2" />
+                <line x1="42" y1="114" x2="132" y2="66" stroke="#93c5fd" strokeWidth="1.4" strokeDasharray="6 5" opacity="0.7" />
+                <circle cx="152" cy="40" r="14" fill="none" stroke="#b89454" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.65" />
+                <circle cx="96" cy="70" r="3" fill="#f3d796" />
+                <circle cx="66" cy="86" r="2.2" fill="#93c5fd" />
+              </>
+            ) : cardId === 'NTR-02' || (cardType === 'Skill' && seed % 2 === 1 && cardId !== 'NTR-03') ? (
+              /* Ward Sigil / Protective Shield: Iron-Rimmed Kite Aegis */
+              <>
+                <path
+                  d="M110 18 L156 34 V70 C156 96, 134 112, 110 120 C86 112, 64 96, 64 70 V34 Z"
+                  fill="#1c273b"
+                  stroke="#d9bc82"
+                  strokeWidth="2.2"
+                />
+                <path
+                  d="M110 28 L144 40 V68 C144 88, 128 100, 110 108 C92 100, 76 88, 76 68 V40 Z"
+                  fill="none"
+                  stroke="#60a5fa"
+                  strokeWidth="1.4"
+                  opacity="0.75"
+                />
+                <path d="M110 38 V96 M86 64 H134" stroke="#d9bc82" strokeWidth="1.6" opacity="0.8" />
+                <circle cx="110" cy="64" r="9" fill="#2c5da9" stroke="#f3d796" strokeWidth="1.3" />
+              </>
+            ) : cardType === 'Power' || cardType === 'Summon' ? (
+              /* Neutral Power / Summon: Illuminated Pedestal & Compass Crown */
+              <>
+                <circle cx="110" cy="58" r="36" fill="none" stroke="#d9bc82" strokeWidth="1.8" strokeDasharray="8 4" opacity="0.7" />
+                <polygon points="110,20 122,50 152,58 122,66 110,96 98,66 68,58 98,50" fill="#2c241b" stroke="#f3d796" strokeWidth="1.4" />
+                <circle cx="110" cy="58" r="7" fill="#f3d796" />
+                <path d="M62 118 H158 L146 102 H74 Z" fill="#2a2219" stroke="#b89454" strokeWidth="1.2" />
+              </>
+            ) : (
+              /* Field Notes / Utility Scroll: Wax-Sealed Grimoire Parchment & Quill */
+              <>
+                <rect x="52" y="28" width="116" height="78" rx="4" fill="#2c241b" stroke="#b89454" strokeWidth="1.4" transform={`rotate(${flip * 4} 110 67)`} />
+                <line x1="68" y1="48" x2="150" y2="48" stroke="#8a7f6d" strokeWidth="1.2" opacity="0.55" />
+                <line x1="68" y1="62" x2="144" y2="62" stroke="#8a7f6d" strokeWidth="1.2" opacity="0.45" />
+                <line x1="68" y1="76" x2="132" y2="76" stroke="#8a7f6d" strokeWidth="1.2" opacity="0.4" />
+                <circle cx="144" cy="86" r="11" fill="#8c2323" stroke="#d9bc82" strokeWidth="1.2" />
+                <path d="M158 24 C172 32, 166 54, 146 74 L138 78 L142 68 C154 50, 152 34, 158 24 Z" fill="#e5dcc9" opacity="0.8" />
+              </>
+            )}
           </>
         )}
       </g>
 
-      {/* Subtle Type Watermark Accent in Upper Right */}
-      <g opacity="0.55">
+      {/* Distinct Card-Type Corner Emblem Badge (helps differentiate Attack / Skill / Power / Summon within every school) */}
+      <g opacity="0.85">
+        <rect x="188" y="8" width="24" height="24" rx="4" fill="rgba(10, 12, 18, 0.78)" stroke="#b89454" strokeWidth="1" />
         {cardType === 'Attack' && (
-          <path d="M196 14 L206 24 M206 14 L196 24" stroke="#d9bc82" strokeWidth="1.6" />
+          <path d="M194 26 L206 14 M200 14 H206 V20 M194 20 L200 26" fill="none" stroke="#f87171" strokeWidth="1.8" strokeLinecap="round" />
+        )}
+        {cardType === 'Skill' && (
+          <path d="M200 13 L206 16 V21 C206 24, 203 26, 200 27 C197 26, 194 24, 194 21 V16 Z" fill="none" stroke="#60a5fa" strokeWidth="1.6" />
         )}
         {cardType === 'Power' && (
-          <polygon points="201,12 207,19 201,26 195,19" fill="none" stroke="#d9bc82" strokeWidth="1.4" />
+          <polygon points="200,12 206,20 200,28 194,20" fill="none" stroke="#f3d796" strokeWidth="1.6" />
+        )}
+        {cardType === 'Summon' && (
+          <>
+            <circle cx="200" cy="20" r="6" fill="none" stroke="#34d399" strokeWidth="1.5" />
+            <circle cx="200" cy="20" r="2" fill="#34d399" />
+          </>
         )}
       </g>
 

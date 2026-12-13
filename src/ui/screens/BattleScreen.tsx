@@ -23,7 +23,12 @@ import {
   scaleDuration,
   type CombatAnimEvent,
 } from '../animation/combatEvents.ts';
-import { BossPhaseBanner, FloatingEventLabel, SchoolVfxBurst } from '../animation/MagicVfx.tsx';
+import {
+  BossPhaseBanner,
+  FloatingEventLabel,
+  SchoolVfxBurst,
+  TurnPhaseBanner,
+} from '../animation/MagicVfx.tsx';
 import { DeckViewerModal } from '../components/DeckViewerModal.tsx';
 import { GrimoireCard } from '../components/GrimoireCard.tsx';
 import { InfoTooltip, ModalFrame } from '../components/KeywordTooltip.tsx';
@@ -65,6 +70,75 @@ function cloneCombat(c: CombatState): CombatState {
 function cardNeedsEnemyTarget(cardId: string): boolean {
   const t = getCardDef(cardId).targetText;
   return (t.includes('ศัตรู 1') || t.includes('ศัตรู 2')) && cardId !== 'PYR-19';
+}
+
+function cardTargetsAnyEnemy(cardId: string): boolean {
+  const def = getCardDef(cardId);
+  const t = def.targetText;
+  return (
+    def.cardType === 'Attack' ||
+    t.includes('ศัตรู')
+  );
+}
+
+interface HandChoiceSpec {
+  title: string;
+  subtitle: string;
+  optional: boolean;
+  realOnly: boolean;
+}
+
+function getHandChoiceSpec(cardId: string): HandChoiceSpec | null {
+  switch (cardId) {
+    case 'NTR-18':
+      return {
+        title: 'Emergency Lesson — เลือกการ์ดจริงเพื่อ Exhaust',
+        subtitle: 'เลือกการ์ดจริงในมือ 1 ใบเพื่อ Exhaust แล้วจั่วการ์ดเพิ่ม หรือกดข้ามเพื่อรับเฉพาะ Block',
+        optional: true,
+        realOnly: true,
+      };
+    case 'ARC-04':
+      return {
+        title: 'Margin Note — เลือกการ์ดจริงในมือเพื่อแสดง',
+        subtitle: 'เลือกการ์ดจริงในมือ 1 ใบเพื่อกำหนดผลของ Margin Note',
+        optional: false,
+        realOnly: true,
+      };
+    case 'ARC-07':
+    case 'ARC-11':
+    case 'CHR-06':
+    case 'CHR-10':
+    case 'ILL-04':
+    case 'ILL-07':
+    case 'ILL-15':
+    case 'NTR-16': {
+      const def = getCardDef(cardId);
+      return {
+        title: `${def.name} — เลือกการ์ดเป้าหมายในมือ`,
+        subtitle: def.effect,
+        optional: false,
+        realOnly: cardId === 'CHR-06' || cardId === 'CHR-10' || cardId === 'ILL-04' || cardId === 'ILL-07' || cardId === 'ILL-15',
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+function getEnemyPortrait(enemy: EnemyState): string {
+  if (enemy.tier === 'Boss') return '/art/enemy-boss.jpg';
+  if (enemy.tier === 'Elite') return '/art/enemy-elite.jpg';
+  const id = enemy.templateId.toLowerCase();
+  if (id.includes('wisp') || id.includes('wraith') || id.includes('phantom') || id.includes('specter')) {
+    return '/art/enemy-wisp.jpg';
+  }
+  if (id.includes('cinder') || id.includes('mite') || id.includes('ember') || id.includes('hound')) {
+    return '/art/enemy-mite.jpg';
+  }
+  if (id.includes('salt') || id.includes('blade') || id.includes('scribe') || id.includes('acolyte') || id.includes('raider')) {
+    return '/art/enemy-raider.jpg';
+  }
+  return '/art/enemy-normal.jpg';
 }
 
 function formatIntent(combat: CombatState, enemy: EnemyState): { text: string; isAttack: boolean } {
@@ -167,9 +241,15 @@ export function BattleScreen({
     active: boolean;
   } | null>(null);
 
-  // Foresight / Retain interactive modals
+  // Foresight / Retain / Hand-Choice interactive modals
   const [foresightBottom, setForesightBottom] = useState<string[]>([]);
   const [retainSelection, setRetainSelection] = useState<string[]>([]);
+  const [handChoicePending, setHandChoicePending] = useState<{
+    inst: CardInstance;
+    targetEnemyId?: string;
+    spec: HandChoiceSpec;
+    eligibleCards: CardInstance[];
+  } | null>(null);
 
   // Sequential Animation Queue
   const [isAnimating, setIsAnimating] = useState(false);
@@ -206,9 +286,28 @@ export function BattleScreen({
     onDone();
   }
 
-  function executeCardPlay(inst: CardInstance, targetEnemyId?: string) {
+  function executeCardPlay(
+    inst: CardInstance,
+    targetEnemyId?: string,
+    overrideHandInstanceId?: string,
+  ) {
     if (isAnimating || combat.phase !== 'player_turn') return;
     setErrorBanner(null);
+
+    // If card requires/allows choosing another card in hand and none was chosen yet, open picker modal
+    if (overrideHandInstanceId === undefined) {
+      const spec = getHandChoiceSpec(inst.cardId);
+      if (spec) {
+        const eligibleCards = combat.hand.filter(
+          (c) => c.instanceId !== inst.instanceId && (!spec.realOnly || !c.temporary),
+        );
+        if (eligibleCards.length > 0) {
+          setSelectedCardId(null);
+          setHandChoicePending({ inst, targetEnemyId, spec, eligibleCards });
+          return;
+        }
+      }
+    }
 
     const before = cloneCombat(combat);
     const working = cloneCombat(combat);
@@ -225,6 +324,7 @@ export function BattleScreen({
       targetEnemyId: primaryEnemy?.enemyId,
       secondaryEnemyId: secondaryEnemy?.enemyId,
       targetAllyId: selectedAllyId ?? working.allies[0]?.unitId,
+      targetHandInstanceId: overrideHandInstanceId,
       payHp: payHpOpt,
       interactive: true,
     };
@@ -237,10 +337,12 @@ export function BattleScreen({
     }
 
     setSelectedCardId(null);
+    const isEnemyTargeted = cardTargetsAnyEnemy(inst.cardId);
     const queue = buildCombatAnimationQueue(before, working, {
       school: def.school,
-      targetEnemyId: primaryEnemy?.enemyId,
+      targetEnemyId: isEnemyTargeted ? primaryEnemy?.enemyId : undefined,
       cardName: def.name,
+      isEnemyTargeted,
     });
 
     const finalState = cloneCombat(working);
@@ -272,6 +374,18 @@ export function BattleScreen({
       }
     });
   }
+
+  // Escape cancels card targeting mode
+  useEffect(() => {
+    if (!selectedCardId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedCardId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedCardId]);
 
   // Smooth cursor-following pointer drag listeners
   useEffect(() => {
@@ -431,7 +545,7 @@ export function BattleScreen({
       <main className="battle-stage">
         {/* LEFT: PLAYER CHARACTER STANDING IN SCENE */}
         <section
-          className={`combatant-stand ${activeAnim?.kind === 'damage_player' ? 'anim-hit-shake' : ''}`}
+          className={`combatant-stand hero-stand ${activeAnim?.kind === 'damage_player' ? 'anim-hit-shake' : ''}`}
         >
           {activeAnim &&
             activeAnim.targetId === 'player' &&
@@ -445,7 +559,7 @@ export function BattleScreen({
             activeAnim.kind !== 'spell_cast' && <FloatingEventLabel event={activeAnim} />}
 
           {/* Painted Archivist Mage Figure */}
-          <div style={{ position: 'relative', width: 170, height: 215 }}>
+          <div className="hero-figure">
             <img
               src="/art/hero-mage.jpg"
               alt="Archivist Mage"
@@ -454,8 +568,8 @@ export function BattleScreen({
                 height: '100%',
                 objectFit: 'cover',
                 borderRadius: '50% 50% 42% 42% / 44% 44% 38% 38%',
-                maskImage: 'radial-gradient(ellipse 74% 80% at 50% 48%, black 58%, transparent 100%)',
-                WebkitMaskImage: 'radial-gradient(ellipse 74% 80% at 50% 48%, black 58%, transparent 100%)',
+                maskImage: 'radial-gradient(ellipse 68% 74% at 50% 48%, black 46%, transparent 96%)',
+                WebkitMaskImage: 'radial-gradient(ellipse 68% 74% at 50% 48%, black 46%, transparent 96%)',
                 display: 'block',
               }}
             />
@@ -463,24 +577,8 @@ export function BattleScreen({
             {/* Floating Block Shield Medallion */}
             {combat.player.block > 0 && (
               <InfoTooltip title="Block" description={KEYWORD_DESCRIPTIONS.Block}>
-                <div
-                  style={{
-                    position: 'absolute',
-                    right: -6,
-                    bottom: 14,
-                    width: 46,
-                    height: 50,
-                    background: 'linear-gradient(180deg, #2c5da9 0%, #152b52 100%)',
-                    border: '2px solid var(--gold-burnished)',
-                    borderRadius: '6px 6px 24px 24px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.8)',
-                  }}
-                >
-                  <span style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 800, color: '#fff' }}>
+                <div className="hero-block-badge">
+                  <span style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 800, color: '#fff' }}>
                     {combat.player.block}
                   </span>
                 </div>
@@ -490,7 +588,7 @@ export function BattleScreen({
           <div className="combatant-shadow" />
 
           {/* Grounded Name + HP Bar */}
-          <div style={{ width: 204, marginTop: 4 }}>
+          <div className="hero-stats">
             <div
               style={{
                 display: 'flex',
@@ -619,16 +717,7 @@ export function BattleScreen({
         </section>
 
         {/* CENTER: SUMMON FAMILIARS, DELAYS & CONTEXT PROMPTS */}
-        <section
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            gap: 10,
-            paddingBottom: 16,
-          }}
-        >
+        <section className="battle-center-col">
           {errorBanner && (
             <div
               style={{
@@ -650,14 +739,14 @@ export function BattleScreen({
               style={{
                 padding: '5px 14px',
                 borderRadius: 3,
-                background: 'rgba(22, 18, 12, 0.9)',
+                background: 'rgba(22, 18, 12, 0.92)',
                 border: '1px solid var(--gold-burnished)',
                 color: '#f3d796',
                 fontSize: 12,
                 fontWeight: 600,
               }}
             >
-              คลิกเลือกศัตรูเพื่อร่าย {getCardDef(selectedCard.cardId).name}
+              คลิกเลือกศัตรูเพื่อร่าย {getCardDef(selectedCard.cardId).name} • กด Esc เพื่อยกเลิก
             </div>
           )}
 
@@ -742,15 +831,7 @@ export function BattleScreen({
         </section>
 
         {/* RIGHT: ENEMIES / BOSS STANDING IN SCENE */}
-        <section
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            alignItems: 'flex-end',
-            gap: 20,
-          }}
-        >
+        <section className="enemies-row">
           {combat.enemies.map((enemy) => {
             const intent = formatIntent(combat, enemy);
             const isTargetingActive =
@@ -764,12 +845,7 @@ export function BattleScreen({
               activeAnim.targetId === enemy.enemyId &&
               (activeAnim.kind === 'damage_enemy' || activeAnim.kind === 'chain_hit');
 
-            const enemyImg =
-              enemy.tier === 'Boss'
-                ? '/art/enemy-boss.jpg'
-                : enemy.tier === 'Elite'
-                  ? '/art/enemy-elite.jpg'
-                  : '/art/enemy-normal.jpg';
+            const enemyImg = getEnemyPortrait(enemy);
 
             return (
               <div
@@ -786,9 +862,8 @@ export function BattleScreen({
                     executeCardPlay(selectedCard, enemy.enemyId);
                   }
                 }}
-                className={`combatant-stand ${isHitNow ? 'anim-hit-shake' : ''}`}
+                className={`combatant-stand ${enemy.tier === 'Boss' ? 'enemy-stand-boss' : 'enemy-stand'} ${isHitNow ? 'anim-hit-shake' : ''}`}
                 style={{
-                  width: enemy.tier === 'Boss' ? 240 : 186,
                   opacity: enemy.alive ? 1 : 0.25,
                   cursor: enemy.alive && isTargetingActive ? 'crosshair' : 'default',
                   transition: 'opacity 280ms ease',
@@ -797,21 +872,15 @@ export function BattleScreen({
                 {/* Floating Enemy Intent Crest */}
                 {enemy.alive && (
                   <div
+                    className="enemy-intent-crest"
                     style={{
-                      marginBottom: 6,
-                      padding: '4px 10px',
-                      borderRadius: 3,
                       background: intent.isAttack
-                        ? 'rgba(98, 22, 22, 0.92)'
-                        : 'rgba(24, 42, 78, 0.92)',
+                        ? 'rgba(98, 22, 22, 0.94)'
+                        : 'rgba(24, 42, 78, 0.94)',
                       border: intent.isAttack
                         ? '1px solid #dc5252'
                         : '1px solid #60a5fa',
-                      fontSize: 12,
-                      fontWeight: 700,
                       color: intent.isAttack ? '#fde8e8' : '#dbeafe',
-                      boxShadow: '0 4px 10px rgba(0,0,0,0.75)',
-                      whiteSpace: 'nowrap',
                     }}
                   >
                     {intent.text}
@@ -819,14 +888,8 @@ export function BattleScreen({
                   </div>
                 )}
 
-                {/* Painted Enemy / Boss Figure */}
-                <div
-                  style={{
-                    position: 'relative',
-                    width: enemy.tier === 'Boss' ? 210 : 164,
-                    height: enemy.tier === 'Boss' ? 250 : 196,
-                  }}
-                >
+                {/* Painted Enemy / Boss Figure (soft feathered blend, no rectangular edge) */}
+                <div className={enemy.tier === 'Boss' ? 'enemy-figure-boss' : 'enemy-figure'}>
                   <img
                     src={enemyImg}
                     alt={enemy.name}
@@ -834,8 +897,9 @@ export function BattleScreen({
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
-                      maskImage: 'radial-gradient(ellipse 74% 80% at 50% 48%, black 58%, transparent 100%)',
-                      WebkitMaskImage: 'radial-gradient(ellipse 74% 80% at 50% 48%, black 58%, transparent 100%)',
+                      borderRadius: '48% 48% 42% 42% / 44% 44% 38% 38%',
+                      maskImage: 'radial-gradient(ellipse 66% 70% at 50% 48%, black 38%, transparent 94%)',
+                      WebkitMaskImage: 'radial-gradient(ellipse 66% 70% at 50% 48%, black 38%, transparent 94%)',
                       display: 'block',
                       filter: isHoveredTarget ? 'brightness(1.22)' : 'none',
                     }}
@@ -919,18 +983,23 @@ export function BattleScreen({
 
                   {enemy.alive && aliveEnemies.length > 1 && (
                     <div style={{ textAlign: 'center', marginTop: 4 }}>
-                      <button
-                        className={`g-btn ${isFocused ? 'g-btn-gold' : ''}`}
-                        style={{ minHeight: 26, padding: '2px 10px', fontSize: 11 }}
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          const w = cloneCombat(combat);
-                          setFocusEnemy(w, enemy.enemyId);
-                          onCombatChange(w);
-                        }}
+                      <InfoTooltip
+                        title="Focus Target (Summon)"
+                        description="กำหนดเป้าหมายหลักให้ Summon ทุกตัวโจมตีศัตรูนี้ก่อนเมื่อจบเทิร์น"
                       >
-                        {isFocused ? '★ Focused' : 'Focus'}
-                      </button>
+                        <button
+                          className={`g-btn ${isFocused ? 'g-btn-gold' : ''}`}
+                          style={{ minHeight: 24, padding: '2px 9px', fontSize: 10.5 }}
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            const w = cloneCombat(combat);
+                            setFocusEnemy(w, enemy.enemyId);
+                            onCombatChange(w);
+                          }}
+                        >
+                          {isFocused ? '★ Focused' : 'Focus'}
+                        </button>
+                      </InfoTooltip>
                     </div>
                   )}
                 </div>
@@ -942,8 +1011,8 @@ export function BattleScreen({
 
       {/* ==================== BOTTOM DOCK: PILES + STABLE CURVED HAND FAN + END TURN ==================== */}
       <footer className="battle-bottom-dock">
-        {/* Left: Draw & Exhaust Stacks */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 7, paddingBottom: 8 }}>
+        {/* Left: Draw & Exhaust Stacks (Desktop / Tablet) */}
+        <div className="battle-piles-left">
           <button
             className="g-btn"
             style={{ justifyContent: 'space-between', padding: '7px 12px' }}
@@ -1031,16 +1100,10 @@ export function BattleScreen({
           })}
         </div>
 
-        {/* Right: End Turn Wax-Seal Button & Discard */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 7, paddingBottom: 8 }}>
+        {/* Right: End Turn Wax-Seal Button & Discard (Desktop / Tablet) */}
+        <div className="battle-piles-right">
           <button
-            className="g-btn g-btn-crimson"
-            style={{
-              minHeight: 52,
-              fontFamily: 'var(--font-display)',
-              fontSize: 15,
-              letterSpacing: '0.08em',
-            }}
+            className="g-btn g-btn-crimson battle-endturn-btn"
             disabled={combat.phase !== 'player_turn' || isAnimating}
             onClick={handleEndTurnClick}
           >
@@ -1053,6 +1116,45 @@ export function BattleScreen({
           >
             <span>Discard</span>
             <strong style={{ color: 'var(--gold-burnished)' }}>{combat.discardPile.length}</strong>
+          </button>
+        </div>
+
+        {/* Mobile Compact Action Bar (Pinned under hand on <= 639px) */}
+        <div className="battle-mobile-bar">
+          <button
+            className="g-btn"
+            style={{ minHeight: 38, padding: '4px 8px', fontSize: 11.5 }}
+            onClick={() => setInspectPile('draw')}
+          >
+            Draw <strong style={{ color: 'var(--gold-burnished)' }}>{combat.drawPile.length}</strong>
+          </button>
+          <button
+            className="g-btn"
+            style={{ minHeight: 38, padding: '4px 8px', fontSize: 11.5 }}
+            onClick={() => setInspectPile('exhaust')}
+          >
+            Exh <strong>{combat.exhaustPile.length}</strong>
+          </button>
+          <button
+            className="g-btn g-btn-crimson"
+            style={{
+              flex: 1,
+              minHeight: 38,
+              fontFamily: 'var(--font-display)',
+              fontSize: 13.5,
+              letterSpacing: '0.07em',
+            }}
+            disabled={combat.phase !== 'player_turn' || isAnimating}
+            onClick={handleEndTurnClick}
+          >
+            End Turn
+          </button>
+          <button
+            className="g-btn"
+            style={{ minHeight: 38, padding: '4px 8px', fontSize: 11.5 }}
+            onClick={() => setInspectPile('discard')}
+          >
+            Disc <strong style={{ color: 'var(--gold-burnished)' }}>{combat.discardPile.length}</strong>
           </button>
         </div>
       </footer>
@@ -1096,8 +1198,9 @@ export function BattleScreen({
         </>
       )}
 
-      {/* ==================== BOSS PHASE II BANNER ==================== */}
+      {/* ==================== BOSS PHASE II & TURN PHASE BANNERS ==================== */}
       <BossPhaseBanner activeEvent={activeAnim} />
+      <TurnPhaseBanner activeEvent={activeAnim} />
 
       {/* ==================== COLLAPSIBLE COMBAT LOG ==================== */}
       {showLog && (
@@ -1254,6 +1357,60 @@ export function BattleScreen({
             </div>
           </ModalFrame>
         )}
+
+      {/* ==================== OPTIONAL / REQUIRED HAND PICKER MODAL (e.g. Emergency Lesson) ==================== */}
+      {handChoicePending && (
+        <ModalFrame
+          title={handChoicePending.spec.title}
+          subtitle={handChoicePending.spec.subtitle}
+          maxWidth={780}
+          onClose={() => setHandChoicePending(null)}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'center', marginBottom: 18 }}>
+            {handChoicePending.eligibleCards.map((c) => (
+              <div key={c.instanceId} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                <GrimoireCard
+                  card={c}
+                  size="sm"
+                  onClick={() => {
+                    const { inst, targetEnemyId } = handChoicePending;
+                    setHandChoicePending(null);
+                    executeCardPlay(inst, targetEnemyId, c.instanceId);
+                  }}
+                />
+                <button
+                  className="g-btn g-btn-gold"
+                  style={{ minHeight: 28, padding: '2px 12px', fontSize: 11.5 }}
+                  onClick={() => {
+                    const { inst, targetEnemyId } = handChoicePending;
+                    setHandChoicePending(null);
+                    executeCardPlay(inst, targetEnemyId, c.instanceId);
+                  }}
+                >
+                  เลือกใบนี้
+                </button>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+            {handChoicePending.spec.optional && (
+              <button
+                className="g-btn g-btn-arcane"
+                onClick={() => {
+                  const { inst, targetEnemyId } = handChoicePending;
+                  setHandChoicePending(null);
+                  executeCardPlay(inst, targetEnemyId, '');
+                }}
+              >
+                ข้าม (ไม่ Exhaust • รับเฉพาะ Block)
+              </button>
+            )}
+            <button className="g-btn" onClick={() => setHandChoicePending(null)}>
+              ยกเลิกการร่าย
+            </button>
+          </div>
+        </ModalFrame>
+      )}
 
       {/* ==================== PILE INSPECTOR ==================== */}
       {inspectPile && (

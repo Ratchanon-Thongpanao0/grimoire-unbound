@@ -99,29 +99,51 @@ export function SettingsModal({
           />
         </label>
 
-        <div
+        <details
           style={{
             paddingTop: 12,
             borderTop: '1px solid rgba(201, 166, 107, 0.2)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
           }}
         >
-          <div style={{ fontSize: 12, color: 'var(--parchment-muted)' }}>
-            Developer Mode: เปิด Local Test Harness สำหรับทดสอบการ์ดและ Reward Engine
-          </div>
-          <button
-            className="g-btn"
-            onClick={() => {
-              onClose();
-              onOpenDebugHarness();
+          <summary
+            style={{
+              cursor: 'pointer',
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: 'var(--parchment-muted)',
+              userSelect: 'none',
             }}
           >
-            Test Harness
-          </button>
-        </div>
+            Developer Mode
+          </summary>
+          <div
+            style={{
+              marginTop: 10,
+              padding: '10px 12px',
+              borderRadius: 6,
+              background: 'rgba(7, 11, 21, 0.55)',
+              border: '1px solid rgba(201, 166, 107, 0.2)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div style={{ fontSize: 12, color: 'var(--parchment-muted)' }}>
+              เปิด Local Test Harness สำหรับทดสอบการ์ด 260 ใบ, Combat Engine และ Reward Engine
+            </div>
+            <button
+              className="g-btn"
+              style={{ flexShrink: 0 }}
+              onClick={() => {
+                onClose();
+                onOpenDebugHarness();
+              }}
+            >
+              Test Harness
+            </button>
+          </div>
+        </details>
       </div>
     </ModalFrame>
   );

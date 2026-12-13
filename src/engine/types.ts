@@ -427,6 +427,7 @@ export interface RunState {
   pendingBossRelicChoices: string[] | null;
   pendingShop: ShopInventory | null;
   pendingEncounterId: string | null;
+  pendingEncounterOffer?: CardRewardOffer | null;
   status: 'in_progress' | 'victory' | 'defeat';
   nextInstanceSeq: number;
 }

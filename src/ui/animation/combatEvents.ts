@@ -3,6 +3,8 @@ import type { AnimationSpeed } from '../storage/runStorage.ts';
 
 export type CombatAnimEventKind =
   | 'spell_cast'
+  | 'card_draw_fx'
+  | 'turn_banner'
   | 'damage_enemy'
   | 'damage_player'
   | 'chain_hit'
@@ -42,22 +44,68 @@ export function scaleDuration(baseMs: number, speed: AnimationSpeed, reducedMoti
 export function buildCombatAnimationQueue(
   before: CombatState,
   after: CombatState,
-  castMeta?: { school: MagicSchool; targetEnemyId?: string; cardName?: string },
+  castMeta?: {
+    school: MagicSchool;
+    targetEnemyId?: string;
+    cardName?: string;
+    isEnemyTargeted?: boolean;
+  },
 ): CombatAnimEvent[] {
   const queue: CombatAnimEvent[] = [];
   const nextId = () => `fx_${animSeq++}`;
   const newLogs = after.log.slice(before.log.length);
+  const turnAdvanced = after.turn > before.turn;
 
-  // 1. Spell cast school VFX
-  if (castMeta) {
+  // 0. Explicit Enemy Turn banner when ending player turn
+  if (turnAdvanced) {
     queue.push({
       id: nextId(),
-      kind: 'spell_cast',
-      school: castMeta.school,
-      targetId: castMeta.targetEnemyId ?? after.enemies.find((e) => e.alive)?.enemyId ?? 'player',
-      label: castMeta.cardName,
-      durationMs: 260,
+      kind: 'turn_banner',
+      label: 'ENEMY TURN',
+      durationMs: 360,
     });
+  }
+
+  // 1. Spell cast school VFX — route to enemy ONLY if card targets/hits an enemy
+  if (castMeta) {
+    const anyEnemyDamaged = after.enemies.some((ae) => {
+      const be = before.enemies.find((e) => e.enemyId === ae.enemyId);
+      return be && (ae.hp < be.hp || ae.block < be.block || ae.burn > be.burn || ae.chill > be.chill || ae.weak > be.weak || ae.vulnerable > be.vulnerable || ae.curse > be.curse || ae.doom > be.doom);
+    });
+    const drawnCount = newLogs.filter((l) => l.includes('จั่ว ')).length;
+    const discardedCount = newLogs.filter((l) => l.includes('ทิ้ง ')).length;
+
+    if (castMeta.isEnemyTargeted || anyEnemyDamaged) {
+      queue.push({
+        id: nextId(),
+        kind: 'spell_cast',
+        school: castMeta.school,
+        targetId: castMeta.targetEnemyId ?? after.enemies.find((e) => e.alive)?.enemyId ?? 'player',
+        label: castMeta.cardName,
+        durationMs: 260,
+      });
+    } else if (drawnCount > 0 || discardedCount > 0) {
+      const parts: string[] = [];
+      if (drawnCount > 0) parts.push('จั่วการ์ด');
+      if (discardedCount > 0) parts.push('ทิ้งการ์ด');
+      queue.push({
+        id: nextId(),
+        kind: 'card_draw_fx',
+        school: castMeta.school,
+        targetId: 'player',
+        label: `${castMeta.cardName ?? ''} • ${parts.join(' / ')}`,
+        durationMs: 240,
+      });
+    } else {
+      queue.push({
+        id: nextId(),
+        kind: 'spell_cast',
+        school: castMeta.school,
+        targetId: 'player',
+        label: castMeta.cardName,
+        durationMs: 220,
+      });
+    }
   }
 
   // 2. Parse ordered engine log entries for Chain, Summon, Boss Phase II, Evasion, Freeze, Doom
@@ -201,7 +249,17 @@ export function buildCombatAnimationQueue(
     }
   }
 
-  // 6. Victory / Defeat
+  // 6. New Player Turn banner after enemy actions resolve
+  if (turnAdvanced && after.phase === 'player_turn') {
+    queue.push({
+      id: nextId(),
+      kind: 'turn_banner',
+      label: `TURN ${after.turn} • YOUR TURN`,
+      durationMs: 360,
+    });
+  }
+
+  // 7. Victory / Defeat
   if (before.phase !== 'victory' && after.phase === 'victory') {
     queue.push({ id: nextId(), kind: 'victory', label: 'VICTORY', durationMs: 420 });
   } else if (before.phase !== 'defeat' && after.phase === 'defeat') {

@@ -8,7 +8,10 @@ import {
   enterMapNode,
   finishCombatInRun,
   getAvailableNextNodes,
+  openEncounterOffer,
   resolveCardOffer,
+  resolveEncounterAction,
+  resolveEncounterCardPick,
   serializeRunState,
 } from '../src/engine/run.ts';
 import { scaleEnemyBaseAttack, scaleEnemyMaxHp } from '../src/engine/enemies.ts';
@@ -144,5 +147,52 @@ describe('Reward Engine & Run Progression', () => {
     expect(scaleEnemyMaxHp(26, 'Normal', 1)).toBe(Math.ceil(26 * 1.08));
     expect(scaleEnemyMaxHp(84, 'Boss', 5)).toBe(Math.ceil(84 * 1.08 * 1.1));
     expect(scaleEnemyBaseAttack(10, 2)).toBe(11);
+  });
+
+  it('resolves Lost Satchel and Broken Sigil encounters accurately and preserves offers on reload', () => {
+    // Lost Satchel: open 3 Common Foundation cards, reload keeps exact cards, pick adds to deck
+    const run1 = createNewRun('enc-satchel', 0);
+    run1.pendingEncounterId = 'lost_satchel';
+    expect(openEncounterOffer(run1).ok).toBe(true);
+    expect(run1.pendingEncounterOffer?.slots.length).toBe(3);
+    for (const s of run1.pendingEncounterOffer!.slots) {
+      const def = getCardDef(s.cardId);
+      expect(def.rarity).toBe('Common');
+      expect(def.draftRole).toBe('Foundation');
+    }
+    const saved = serializeRunState(run1);
+    const reloaded = deserializeRunState(saved);
+    expect(reloaded.pendingEncounterOffer).toEqual(run1.pendingEncounterOffer);
+
+    const pickId = reloaded.pendingEncounterOffer!.slots[0].cardId;
+    expect(resolveEncounterCardPick(reloaded, pickId).ok).toBe(true);
+    expect(reloaded.deck.some((c) => c.cardId === pickId)).toBe(true);
+    expect(reloaded.pendingEncounterId).toBeNull();
+
+    // Lost Satchel alternative: take 10 Gold before opening
+    const run2 = createNewRun('enc-satchel-gold', 0);
+    const gBefore = run2.gold;
+    run2.pendingEncounterId = 'lost_satchel';
+    expect(resolveEncounterAction(run2, 'take_gold').ok).toBe(true);
+    expect(run2.gold).toBe(gBefore + 10);
+    expect(run2.pendingEncounterId).toBeNull();
+
+    // Broken Sigil: pay 25 Gold for 3 Common/Uncommon cards, or take 8 Gold
+    const run3 = createNewRun('enc-sigil', 0);
+    run3.pendingEncounterId = 'broken_sigil';
+    run3.gold = 20;
+    expect(openEncounterOffer(run3).ok).toBe(false); // Insufficient gold
+    run3.gold = 35;
+    expect(openEncounterOffer(run3).ok).toBe(true);
+    expect(run3.gold).toBe(10);
+    expect(run3.pendingEncounterOffer?.slots.length).toBe(3);
+    expect(resolveEncounterCardPick(run3, null).ok).toBe(true); // Skip
+    expect(run3.pendingEncounterId).toBeNull();
+
+    const run4 = createNewRun('enc-sigil-gold', 0);
+    run4.pendingEncounterId = 'broken_sigil';
+    run4.gold = 20;
+    expect(resolveEncounterAction(run4, 'take_gold').ok).toBe(true);
+    expect(run4.gold).toBe(28);
   });
 });

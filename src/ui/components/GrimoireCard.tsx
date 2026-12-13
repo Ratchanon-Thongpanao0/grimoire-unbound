@@ -119,14 +119,15 @@ export function GrimoireCard({
           upgraded={isUpgraded}
         />
 
-        {/* Static Clear Badges (NO shaking/bouncing) */}
+        {/* Static Clear Badges anchored on top-left next to Mana gem so right-overlapping hand cards never obscure Retain */}
         <div
           style={{
             position: 'absolute',
             top: 4,
-            right: 4,
+            left: 26,
             display: 'flex',
             gap: 4,
+            zIndex: 5,
           }}
         >
           {isMirage && (
