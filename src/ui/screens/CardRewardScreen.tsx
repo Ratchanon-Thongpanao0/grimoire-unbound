@@ -209,7 +209,7 @@ export function CardRewardScreen({
                 return (
                   <div
                     key={rid}
-                    className="grimoire-panel"
+                    className="grimoire-panel grimoire-folio-corners"
                     style={{
                       padding: 16,
                       display: 'flex',

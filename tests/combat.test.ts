@@ -155,9 +155,10 @@ describe('Combat Engine & GDD Section 11 Rules', () => {
     boss.freeze = true;
     combat.player.vulnerable = 1;
 
-    // GDD 3.3 example: 20 * 0.75 * 1.5 = 22.5 -> 22; Boss Freeze floor(22 * 0.70) = 15
+    // GDD 3.3 + Pre-Submission Boss ×1.10 attack scaling:
+    // round(20 * 1.10) = 22; floor(22 * 0.75 * 1.5) = 24; Boss Freeze floor(24 * 0.70) = 16
     const { finalDamage } = computeEnemyAttackHitDamage(combat, boss, 20, true, true);
-    expect(finalDamage).toBe(15);
+    expect(finalDamage).toBe(16);
   });
 
   it('GDD 11: Recall blocks reusing same instance; Resurrected & Paper Double do not create Death Records', () => {
@@ -523,5 +524,44 @@ describe('Combat Engine & GDD Section 11 Rules', () => {
     expect(combat2.player.block).toBe(6);
     expect(combat2.exhaustPile.length).toBe(0);
     expect(combat2.drawPile.length).toBe(drawBefore2);
+  });
+
+  it('ARC-04 Margin Note honors optional discard (draw 2) or skip discard (draw 1)', () => {
+    const { enemies } = createEncounterEnemies(['moss_sentry'], 0);
+    const makeDeck = () => [
+      makeCard('ARC-04', 1),
+      makeCard('NTR-02', 2),
+      makeCard('NTR-01', 3),
+      makeCard('NTR-01', 4),
+      makeCard('NTR-01', 5),
+      makeCard('NTR-02', 6),
+      makeCard('NTR-02', 7),
+    ];
+
+    // Skip discard -> draws 1 without discarding any other card
+    const combat = createCombatState({
+      act: 1,
+      fightIndexInAct: 3,
+      roomType: 'Normal',
+      seal: 0,
+      playerHp: 64,
+      playerMaxHp: 64,
+      baseMana: 3,
+      deck: makeDeck(),
+      enemies,
+      relics: [],
+      rng: createRngState('arc04-skip'),
+    });
+    const arc04 = [...combat.hand, ...combat.drawPile].find((c) => c.cardId === 'ARC-04')!;
+    if (!combat.hand.includes(arc04)) {
+      combat.drawPile = combat.drawPile.filter((c) => c !== arc04);
+      combat.hand.push(arc04);
+    }
+    const drawBefore = combat.drawPile.length;
+    const res = playCard(combat, arc04.instanceId, { targetHandInstanceId: '' });
+    expect(res.ok).toBe(true);
+    // Only ARC-04 itself enters discardPile; 1 card drawn
+    expect(combat.discardPile.length).toBe(1);
+    expect(combat.drawPile.length).toBe(Math.max(0, drawBefore - 1));
   });
 });

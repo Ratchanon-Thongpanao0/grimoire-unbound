@@ -25,17 +25,46 @@ select {
   font-family: inherit;
 }
 
-/* Carved Stone & Brass Modal / Tome Container (used sparingly, NOT nested everywhere) */
+/* Gothic Illuminated Grimoire Folio Panel (Black Leather #16141B + Thin Matte Gold #B69357) */
 .grimoire-panel {
   position: relative;
   background:
-    linear-gradient(180deg, rgba(28, 25, 22, 0.96) 0%, rgba(16, 18, 26, 0.98) 100%);
-  border: 1.5px solid var(--gold-dark);
-  border-radius: 4px;
-  box-shadow: var(--shadow-heavy), var(--inset-brass);
+    radial-gradient(ellipse at 50% 0%, rgba(39, 50, 74, 0.24) 0%, transparent 62%),
+    linear-gradient(180deg, #1b1822 0%, #16141b 55%, #110f16 100%);
+  border: 1px solid rgba(182, 147, 87, 0.72);
+  border-radius: 2px;
+  box-shadow:
+    var(--shadow-heavy),
+    inset 0 0 0 3px #16141b,
+    inset 0 0 0 4px rgba(182, 147, 87, 0.22);
 }
 
-/* Engraved Fantasy Buttons (Hearthstone / LoR Carved Brass & Iron) */
+/* Corner Gold Filigree Marks (reserved for primary frames/headers only) */
+.grimoire-folio-corners::before,
+.grimoire-folio-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--gold-antique);
+  border-style: solid;
+  z-index: 2;
+}
+
+.grimoire-folio-corners::before {
+  top: 5px;
+  left: 5px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.grimoire-folio-corners::after {
+  bottom: 5px;
+  right: 5px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+/* Gothic Leather & Matte Brass Buttons (Consistent Semantic Hierarchy) */
 .g-btn {
   position: relative;
   display: inline-flex;
@@ -43,22 +72,25 @@ select {
   justify-content: center;
   gap: 8px;
   min-height: 38px;
-  padding: 8px 18px;
-  border-radius: 3px;
-  border: 1.5px solid var(--iron-rim);
-  background: linear-gradient(180deg, #272c38 0%, #171b24 100%);
+  padding: 7px 16px;
+  border-radius: 2px;
+  border: 1px solid rgba(182, 147, 87, 0.52);
+  background: linear-gradient(180deg, #211d29 0%, #16141b 100%);
   color: var(--parchment-light);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(234, 220, 192, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 3px 8px rgba(0, 0, 0, 0.6);
   transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 120ms ease;
 }
 
 .g-btn:hover:not(:disabled) {
   border-color: var(--gold-burnished);
-  background: linear-gradient(180deg, #323847 0%, #1d222e 100%);
+  background: linear-gradient(180deg, #2c2737 0%, #1c1924 100%);
   color: #fff8ea;
 }
 
@@ -76,33 +108,48 @@ select {
   cursor: not-allowed;
 }
 
+/* Primary Action: Burnished Antique Gold-Leaf */
 .g-btn-gold {
-  border-color: var(--gold-antique);
-  background: linear-gradient(180deg, #745628 0%, #463214 100%);
-  color: #fdf3dc;
-  box-shadow: inset 0 1px 0 rgba(255, 238, 196, 0.35), 0 4px 12px rgba(0, 0, 0, 0.6);
+  border-color: var(--gold-burnished);
+  background: linear-gradient(180deg, #7f6132 0%, #523d1c 100%);
+  color: #fff6e3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 204, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.65);
 }
 
 .g-btn-gold:hover:not(:disabled) {
-  border-color: var(--gold-burnished);
-  background: linear-gradient(180deg, #8b6832 0%, #583f1a 100%);
+  border-color: #eadcc0;
+  background: linear-gradient(180deg, #94723c 0%, #634922 100%);
 }
 
+/* Destructive / End Turn: Gothic Burgundy Wax Seal */
 .g-btn-crimson {
-  border-color: #a93b3b;
-  background: linear-gradient(180deg, #7c1f1f 0%, #4b1111 100%);
-  color: #fbe6e6;
+  border-color: rgba(214, 114, 114, 0.72);
+  background: linear-gradient(180deg, #7a1f28 0%, #4b1118 100%);
+  color: #fdeaea;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 200, 200, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.65);
 }
 
 .g-btn-crimson:hover:not(:disabled) {
-  border-color: #d45959;
-  background: linear-gradient(180deg, #962626 0%, #5c1616 100%);
+  border-color: var(--gold-burnished);
+  background: linear-gradient(180deg, #922631 0%, #5e151e 100%);
 }
 
+/* Alternate Magic / Secondary Choice: Midnight Ink (#27324A) */
 .g-btn-arcane {
-  border-color: #7c62b5;
-  background: linear-gradient(180deg, #3c2a63 0%, #24183d 100%);
-  color: #efe9fa;
+  border-color: rgba(182, 147, 87, 0.68);
+  background: linear-gradient(180deg, #324161 0%, #202a40 100%);
+  color: #eadcc0;
+}
+
+.g-btn-arcane:hover:not(:disabled) {
+  border-color: var(--gold-burnished);
+  background: linear-gradient(180deg, #3d4f75 0%, #27324a 100%);
+  color: #fff7e8;
 }
 
 /* Bespoke Main Menu Ribbon Buttons (No Box Container!) */
@@ -112,9 +159,9 @@ select {
   min-height: 52px;
   padding: 12px 26px;
   border: none;
-  border-top: 1px solid rgba(184, 148, 84, 0.55);
-  border-bottom: 1px solid rgba(184, 148, 84, 0.55);
-  background: linear-gradient(90deg, rgba(14, 17, 26, 0.15) 0%, rgba(22, 24, 34, 0.88) 18%, rgba(22, 24, 34, 0.88) 82%, rgba(14, 17, 26, 0.15) 100%);
+  border-top: 1px solid rgba(182, 147, 87, 0.58);
+  border-bottom: 1px solid rgba(182, 147, 87, 0.58);
+  background: linear-gradient(90deg, rgba(22, 20, 27, 0.15) 0%, rgba(22, 20, 27, 0.9) 18%, rgba(22, 20, 27, 0.9) 82%, rgba(22, 20, 27, 0.15) 100%);
   color: var(--parchment-light);
   font-family: var(--font-display);
   font-size: 17px;
@@ -131,7 +178,7 @@ select {
 
 .menu-ribbon-btn:hover:not(:disabled) {
   border-color: var(--gold-burnished);
-  background: linear-gradient(90deg, rgba(184, 148, 84, 0.04) 0%, rgba(105, 76, 33, 0.55) 20%, rgba(105, 76, 33, 0.55) 80%, rgba(184, 148, 84, 0.04) 100%);
+  background: linear-gradient(90deg, rgba(182, 147, 87, 0.04) 0%, rgba(107, 84, 48, 0.58) 20%, rgba(107, 84, 48, 0.58) 80%, rgba(182, 147, 87, 0.04) 100%);
   color: #fff6df;
   letter-spacing: 0.13em;
 }
@@ -140,7 +187,7 @@ select {
   border-top-width: 1.5px;
   border-bottom-width: 1.5px;
   border-color: var(--gold-burnished);
-  background: linear-gradient(90deg, rgba(14, 17, 26, 0.1) 0%, rgba(108, 78, 34, 0.72) 18%, rgba(108, 78, 34, 0.72) 82%, rgba(14, 17, 26, 0.1) 100%);
+  background: linear-gradient(90deg, rgba(22, 20, 27, 0.1) 0%, rgba(114, 86, 42, 0.76) 18%, rgba(114, 86, 42, 0.76) 82%, rgba(22, 20, 27, 0.1) 100%);
   color: #fff7e2;
 }
 
@@ -154,9 +201,9 @@ select {
 .g-select {
   min-height: 36px;
   padding: 6px 10px;
-  border-radius: 3px;
-  border: 1px solid var(--iron-rim);
-  background: rgba(11, 13, 20, 0.9);
+  border-radius: 2px;
+  border: 1px solid rgba(182, 147, 87, 0.5);
+  background: #121017;
   color: var(--parchment-light);
   font-size: 13px;
 }
@@ -167,7 +214,7 @@ select {
   border-color: var(--gold-burnished);
 }
 
-/* Top Bar (Slim Carved Wood & Brass Rail — Not a SaaS Header) */
+/* Top Bar (Black Leather Folio Rail + Matte Gold Rule — Connects directly to Main Menu) */
 .run-topbar {
   height: 46px;
   padding: 0 18px;
@@ -175,9 +222,9 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: linear-gradient(180deg, rgba(20, 18, 16, 0.96) 0%, rgba(12, 14, 20, 0.94) 100%);
-  border-bottom: 1.5px solid rgba(184, 148, 84, 0.45);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(180deg, #1b1822 0%, #16141b 100%);
+  border-bottom: 1px solid rgba(182, 147, 87, 0.65);
+  box-shadow: inset 0 -2px 0 rgba(182, 147, 87, 0.16), 0 4px 16px rgba(0, 0, 0, 0.72);
   position: relative;
   z-index: 30;
   flex-shrink: 0;
@@ -188,9 +235,10 @@ select {
   align-items: center;
   gap: 5px;
   padding: 2px 9px;
-  border-radius: 3px;
-  background: rgba(9, 11, 17, 0.75);
-  border: 1px solid rgba(184, 148, 84, 0.32);
+  border-radius: 2px;
+  background: rgba(22, 20, 27, 0.92);
+  border: 1px solid rgba(182, 147, 87, 0.42);
+  color: var(--parchment-light);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -303,23 +351,35 @@ select {
   pointer-events: none;
 }
 
-/* Artwork Window (Dominant Focal Area ~45% of card) */
+/* Artwork Window (Balances prominently with inline Keyword Reminder Text) */
 .g-card-art {
   position: relative;
-  height: 112px;
+  height: 108px;
   border-radius: 5px 5px 2px 2px;
   overflow: hidden;
-  border: 1.5px solid rgba(184, 148, 84, 0.55);
+  border: 1.5px solid rgba(182, 147, 87, 0.55);
   background: #0b0d14;
   flex-shrink: 0;
 }
 
+.g-card.has-keywords .g-card-art {
+  height: 76px;
+}
+
 .g-card-sm .g-card-art {
-  height: 92px;
+  height: 88px;
+}
+
+.g-card-sm.has-keywords .g-card-art {
+  height: 62px;
 }
 
 .g-card-lg .g-card-art {
-  height: 158px;
+  height: 152px;
+}
+
+.g-card-lg.has-keywords .g-card-art {
+  height: 118px;
 }
 
 /* Card Name Banner (NO ellipsis truncation — full readable name!) */
@@ -330,7 +390,7 @@ select {
   padding: 4px 8px;
   border-radius: 3px;
   background: linear-gradient(180deg, #27221c 0%, #171411 100%);
-  border: 1px solid rgba(184, 148, 84, 0.65);
+  border: 1px solid rgba(182, 147, 87, 0.65);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
   z-index: 3;
   display: flex;
@@ -376,19 +436,72 @@ select {
   padding: 4px 8px;
 }
 
-/* Aged Parchment Effect Scroll Box */
+/* Aged Parchment Effect Scroll Box + Inline Keyword Reminder Text */
 .g-card-desc {
   flex: 1;
+  min-height: 0;
   margin-top: 2px;
-  padding: 6px 7px;
+  padding: 5px 7px;
   border-radius: 3px;
-  background: linear-gradient(180deg, #231f1a 0%, #181613 100%);
-  border: 1px solid rgba(184, 148, 84, 0.25);
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, #211d26 0%, #16141b 100%);
+  border: 1px solid rgba(182, 147, 87, 0.28);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+  font-size: 10.8px;
+  line-height: 1.38;
+  color: #efe6d4;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(182, 147, 87, 0.45) transparent;
+}
+
+.g-card-effect-main {
+  font-weight: 500;
+}
+
+.g-card-kw-divider {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0 4px;
+  color: rgba(182, 147, 87, 0.72);
+  font-size: 7px;
+  line-height: 1;
+}
+
+.g-card-kw-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(182, 147, 87, 0.5), transparent);
+}
+
+.g-card-kw-divider i {
+  font-style: normal;
+}
+
+.g-card-kw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.g-card-kw-item {
+  font-size: 9.2px;
+  line-height: 1.32;
+  color: #cbbda2;
+}
+
+.g-card-kw-name {
+  font-weight: 700;
+}
+
+.g-card-lg .g-card-kw-item {
   font-size: 11px;
   line-height: 1.4;
-  color: #efe6d4;
-  overflow: hidden;
+}
+
+.g-card-sm .g-card-kw-item {
+  font-size: 8.8px;
+  line-height: 1.28;
 }
 
 .g-card-sm .g-card-desc {
@@ -1022,4 +1135,244 @@ select {
   .hand-card-mover {
     transform: none !important;
   }
+}
+
+/* ==================== ULTRA-SHORT LANDSCAPE (e.g. 915 x 412) ==================== */
+@media (max-height: 480px) and (min-width: 640px) {
+  .battle-stage {
+    padding: 2px 10px 2px;
+    gap: 6px;
+  }
+
+  .hero-figure,
+  .enemy-figure {
+    width: 58px;
+    height: 68px;
+  }
+
+  .enemy-figure-boss {
+    width: 72px;
+    height: 82px;
+  }
+
+  .battle-bottom-dock {
+    height: 162px;
+  }
+
+  .hand-fan-wrap {
+    height: 156px;
+  }
+
+  .battle-bottom-dock .g-card {
+    width: 126px;
+    height: 150px;
+    padding: 4px;
+  }
+
+  .battle-bottom-dock .g-card-art {
+    height: 36px;
+  }
+}
+
+/* ==================== HOW TO PLAY CODEX & TUTORIAL HIGHLIGHT ==================== */
+.htp-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.htp-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(182, 147, 87, 0.28);
+}
+
+.htp-toc-btn {
+  padding: 5px 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(182, 147, 87, 0.35);
+  background: rgba(18, 16, 24, 0.88);
+  color: var(--parchment-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.htp-toc-btn:hover {
+  border-color: var(--gold-burnished);
+  color: var(--parchment-light);
+}
+
+.htp-toc-btn.is-active {
+  border-color: var(--gold-burnished);
+  background: linear-gradient(180deg, #324161 0%, #202a40 100%);
+  color: #fff6e3;
+}
+
+.htp-content {
+  min-height: 340px;
+  max-height: 56vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.htp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.htp-lead-card {
+  padding: 12px 14px;
+  border-radius: 2px;
+  background: rgba(39, 50, 74, 0.26);
+  border: 1px solid rgba(182, 147, 87, 0.42);
+}
+
+.htp-h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  color: var(--gold-burnished);
+  font-size: 16px;
+}
+
+.htp-p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--parchment-light);
+}
+
+.htp-box {
+  padding: 12px 14px;
+  border-radius: 2px;
+  background: rgba(14, 12, 18, 0.78);
+  border: 1px solid rgba(182, 147, 87, 0.3);
+}
+
+.htp-box-title {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--gold-burnished);
+  margin-bottom: 6px;
+}
+
+.htp-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--parchment-mid);
+}
+
+.htp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.htp-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.htp-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.htp-mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 2px;
+  background: rgba(14, 12, 18, 0.8);
+  border: 1px solid rgba(182, 147, 87, 0.28);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--parchment-mid);
+}
+
+.htp-example-banner {
+  padding: 12px 14px;
+  border-radius: 2px;
+  background: rgba(22, 20, 27, 0.92);
+  border: 1px solid rgba(182, 147, 87, 0.5);
+}
+
+.htp-flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.htp-chip {
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.htp-chip-red {
+  background: rgba(122, 31, 40, 0.85);
+  border: 1px solid #dc5252;
+  color: #fde8e8;
+}
+
+.htp-chip-blue {
+  background: rgba(39, 50, 74, 0.9);
+  border: 1px solid #60a5fa;
+  color: #dbeafe;
+}
+
+.htp-chip-gold {
+  background: rgba(107, 84, 48, 0.85);
+  border: 1px solid #eadcc0;
+  color: #fff6e3;
+}
+
+.htp-arrow {
+  font-weight: 800;
+  color: var(--gold-burnished);
+}
+
+.htp-glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.htp-glossary-card {
+  padding: 10px 12px;
+  border-radius: 2px;
+  background: rgba(14, 12, 18, 0.82);
+  border: 1px solid rgba(182, 147, 87, 0.28);
+}
+
+.htp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(182, 147, 87, 0.3);
+}
+
+/* Tutorial Focused Highlight Ring */
+.tut-highlight-ring {
+  position: relative;
+  z-index: 30;
+  box-shadow: 0 0 0 3px #eadcc0, 0 0 18px rgba(213, 184, 126, 0.72) !important;
+  border-radius: 4px;
 }

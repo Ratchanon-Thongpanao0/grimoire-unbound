@@ -42,6 +42,7 @@ interface BattleScreenProps {
   onCombatChange: (nextCombat: CombatState) => void;
   onCombatComplete: (finalCombat: CombatState) => void;
   onOpenDeckViewer: () => void;
+  onOpenHowToPlay: () => void;
   onOpenSettings: () => void;
   onReturnMenu: () => void;
 }
@@ -85,6 +86,7 @@ interface HandChoiceSpec {
   title: string;
   subtitle: string;
   optional: boolean;
+  skipLabel?: string;
   realOnly: boolean;
 }
 
@@ -95,13 +97,15 @@ function getHandChoiceSpec(cardId: string): HandChoiceSpec | null {
         title: 'Emergency Lesson — เลือกการ์ดจริงเพื่อ Exhaust',
         subtitle: 'เลือกการ์ดจริงในมือ 1 ใบเพื่อ Exhaust แล้วจั่วการ์ดเพิ่ม หรือกดข้ามเพื่อรับเฉพาะ Block',
         optional: true,
+        skipLabel: 'ข้าม (ไม่ Exhaust • รับเฉพาะ Block)',
         realOnly: true,
       };
     case 'ARC-04':
       return {
-        title: 'Margin Note — เลือกการ์ดจริงในมือเพื่อแสดง',
-        subtitle: 'เลือกการ์ดจริงในมือ 1 ใบเพื่อกำหนดผลของ Margin Note',
-        optional: false,
+        title: 'Margin Note — เลือกทิ้งการ์ดจริงในมือ หรือข้ามเพื่อจั่ว 1 ใบ',
+        subtitle: 'ทิ้งการ์ดจริง 1 ใบเพื่อจั่ว 2 ใบ (ถ้าเป็น Power ได้ Foresight ก่อนจั่ว) หรือไม่ทิ้งเพื่อจั่ว 1 ใบ',
+        optional: true,
+        skipLabel: 'ไม่ทิ้งการ์ด (จั่ว 1 ใบ)',
         realOnly: true,
       };
     case 'ARC-07':
@@ -219,10 +223,12 @@ export function BattleScreen({
   onCombatChange,
   onCombatComplete,
   onOpenDeckViewer,
+  onOpenHowToPlay,
   onOpenSettings,
   onReturnMenu,
 }: BattleScreenProps) {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [mobilePreviewCard, setMobilePreviewCard] = useState<CardInstance | null>(null);
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [hoveredEnemyId, setHoveredEnemyId] = useState<string | null>(null);
   const [selectedAllyId, setSelectedAllyId] = useState<string | undefined>(undefined);
@@ -251,10 +257,25 @@ export function BattleScreen({
     eligibleCards: CardInstance[];
   } | null>(null);
 
-  // Sequential Animation Queue
+  // Sequential Animation Queue & Pile Motion Cues
   const [isAnimating, setIsAnimating] = useState(false);
   const [activeAnim, setActiveAnim] = useState<CombatAnimEvent | null>(null);
   const [screenShaking, setScreenShaking] = useState(false);
+  const [pilePulse, setPilePulse] = useState<'draw' | 'discard' | 'exhaust' | null>(null);
+
+  function triggerPilePulse(before: CombatState, after: CombatState) {
+    if (settings.reducedMotion || settings.animationSpeed === 'instant') return;
+    if (after.exhaustPile.length > before.exhaustPile.length) {
+      setPilePulse('exhaust');
+    } else if (after.hand.length > before.hand.length || after.turn > before.turn) {
+      setPilePulse('draw');
+    } else if (after.discardPile.length > before.discardPile.length) {
+      setPilePulse('discard');
+    } else {
+      return;
+    }
+    setTimeout(() => setPilePulse(null), 460);
+  }
 
   const enemyRectsRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const aliveEnemies = combat.enemies.filter((e) => e.alive);
@@ -346,6 +367,7 @@ export function BattleScreen({
     });
 
     const finalState = cloneCombat(working);
+    triggerPilePulse(before, finalState);
     onCombatChange(finalState);
 
     void playAnimationSequence(queue, () => {
@@ -366,6 +388,7 @@ export function BattleScreen({
 
     const queue = buildCombatAnimationQueue(before, working);
     const finalState = cloneCombat(working);
+    triggerPilePulse(before, finalState);
     onCombatChange(finalState);
 
     void playAnimationSequence(queue, () => {
@@ -531,6 +554,15 @@ export function BattleScreen({
             onClick={() => setShowLog((v) => !v)}
           >
             Log ({combat.log.length})
+          </button>
+          <button
+            className="g-btn g-btn-arcane"
+            style={{ minHeight: 30, padding: '3px 9px', fontSize: 12 }}
+            onClick={onOpenHowToPlay}
+            title="คู่มือการเล่น (How to Play)"
+            aria-label="Help: How to Play"
+          >
+            ?
           </button>
           <button className="g-btn" style={{ minHeight: 30, padding: '3px 10px', fontSize: 12 }} onClick={onOpenSettings}>
             Settings
@@ -1014,7 +1046,7 @@ export function BattleScreen({
         {/* Left: Draw & Exhaust Stacks (Desktop / Tablet) */}
         <div className="battle-piles-left">
           <button
-            className="g-btn"
+            className={`g-btn ${pilePulse === 'draw' ? 'anim-pile-draw' : ''}`}
             style={{ justifyContent: 'space-between', padding: '7px 12px' }}
             onClick={() => setInspectPile('draw')}
           >
@@ -1022,7 +1054,7 @@ export function BattleScreen({
             <strong style={{ color: 'var(--gold-burnished)' }}>{combat.drawPile.length}</strong>
           </button>
           <button
-            className="g-btn"
+            className={`g-btn ${pilePulse === 'exhaust' ? 'anim-pile-discard' : ''}`}
             style={{ justifyContent: 'space-between', padding: '7px 12px', fontSize: 12 }}
             onClick={() => setInspectPile('exhaust')}
           >
@@ -1082,6 +1114,11 @@ export function BattleScreen({
                       });
                     }}
                     onClick={() => {
+                      // On narrow mobile screens, tap opens Card Preview first to prevent accidental casts
+                      if (typeof window !== 'undefined' && window.innerWidth <= 639) {
+                        setMobilePreviewCard(inst);
+                        return;
+                      }
                       if (!playableCheck.ok || isAnimating) {
                         if (playableCheck.reason) setErrorBanner(playableCheck.reason);
                         return;
@@ -1110,7 +1147,7 @@ export function BattleScreen({
             End Turn
           </button>
           <button
-            className="g-btn"
+            className={`g-btn ${pilePulse === 'discard' ? 'anim-pile-discard' : ''}`}
             style={{ justifyContent: 'space-between', padding: '7px 12px' }}
             onClick={() => setInspectPile('discard')}
           >
@@ -1402,7 +1439,7 @@ export function BattleScreen({
                   executeCardPlay(inst, targetEnemyId, '');
                 }}
               >
-                ข้าม (ไม่ Exhaust • รับเฉพาะ Block)
+                {handChoicePending.spec.skipLabel ?? 'ข้าม (ไม่เลือกการ์ด)'}
               </button>
             )}
             <button className="g-btn" onClick={() => setHandChoicePending(null)}>
@@ -1411,6 +1448,50 @@ export function BattleScreen({
           </div>
         </ModalFrame>
       )}
+
+      {/* ==================== MOBILE CARD PREVIEW (SEPARATES INSPECT FROM PLAY) ==================== */}
+      {mobilePreviewCard && (() => {
+        const previewPlayable = canPlayCard(combat, mobilePreviewCard.instanceId);
+        const needsTarget = cardNeedsEnemyTarget(mobilePreviewCard.cardId);
+        return (
+          <ModalFrame
+            title={getCardDef(mobilePreviewCard.cardId).name}
+            subtitle="ตรวจสอบความสามารถและคำอธิบาย Keyword ก่อนยืนยันร่าย"
+            onClose={() => setMobilePreviewCard(null)}
+            maxWidth={420}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+              <GrimoireCard card={mobilePreviewCard} size="lg" playable={previewPlayable.ok} />
+              {!previewPlayable.ok && previewPlayable.reason && (
+                <div style={{ fontSize: 12, color: '#fca5a5', textAlign: 'center' }}>
+                  {previewPlayable.reason}
+                </div>
+              )}
+              <div style={{ display: 'flex', gap: 10, width: '100%', justifyContent: 'center' }}>
+                <button
+                  className="g-btn g-btn-gold"
+                  style={{ flex: 1 }}
+                  disabled={!previewPlayable.ok || isAnimating}
+                  onClick={() => {
+                    const inst = mobilePreviewCard;
+                    setMobilePreviewCard(null);
+                    if (needsTarget && aliveEnemies.length > 1) {
+                      setSelectedCardId(inst.instanceId);
+                    } else {
+                      executeCardPlay(inst, aliveEnemies[0]?.enemyId);
+                    }
+                  }}
+                >
+                  {needsTarget && aliveEnemies.length > 1 ? 'เลือกเป้าหมาย' : 'ร่ายการ์ดนี้'}
+                </button>
+                <button className="g-btn" onClick={() => setMobilePreviewCard(null)}>
+                  ปิด
+                </button>
+              </div>
+            </div>
+          </ModalFrame>
+        );
+      })()}
 
       {/* ==================== PILE INSPECTOR ==================== */}
       {inspectPile && (

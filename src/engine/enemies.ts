@@ -1,3 +1,8 @@
+import {
+  applyDifficultyAttackMultiplier,
+  applyDifficultyHpMultiplier,
+  type BalanceScalingContext,
+} from './balance.ts';
 import type { EnemyIntent, EnemyState, EnemyTemplate, SealLevel } from './types.ts';
 
 function atk(damage: number, hits = 1, area = false): EnemyIntent['steps'][number] {
@@ -373,17 +378,28 @@ export const ACT_BOSSES: Record<1 | 2 | 3, string[]> = {
   3: ['the_hollow_index', 'the_clockless_king'],
 };
 
-export function scaleEnemyMaxHp(baseHp: number, tier: 'Normal' | 'Elite' | 'Boss', seal: SealLevel): number {
-  if (seal === 0) return baseHp;
+export function scaleEnemyMaxHp(
+  baseHp: number,
+  tier: 'Normal' | 'Elite' | 'Boss',
+  seal: SealLevel,
+  balanceCtx?: BalanceScalingContext,
+): number {
+  const balancedBase = applyDifficultyHpMultiplier(baseHp, balanceCtx);
+  if (seal === 0) return balancedBase;
   if (seal >= 5 && (tier === 'Elite' || tier === 'Boss')) {
-    return Math.ceil(baseHp * 1.08 * 1.1);
+    return Math.ceil(balancedBase * 1.08 * 1.1);
   }
-  return Math.ceil(baseHp * 1.08);
+  return Math.ceil(balancedBase * 1.08);
 }
 
-export function scaleEnemyBaseAttack(baseDamage: number, seal: SealLevel): number {
-  if (seal < 2) return baseDamage;
-  return Math.ceil(baseDamage * 1.1);
+export function scaleEnemyBaseAttack(
+  baseDamage: number,
+  seal: SealLevel,
+  balanceCtx?: BalanceScalingContext,
+): number {
+  const balancedBase = applyDifficultyAttackMultiplier(baseDamage, balanceCtx);
+  if (seal < 2) return balancedBase;
+  return Math.ceil(balancedBase * 1.1);
 }
 
 export function getPressureBonus(turn: number, seal: SealLevel): number {
@@ -398,10 +414,14 @@ export function createEnemyInstance(
   seal: SealLevel,
   initialIntentOffset = 0,
   summonedByEnemyId?: string,
+  balanceCtx?: BalanceScalingContext,
 ): EnemyState {
   const tpl = ENEMY_TEMPLATES[templateId];
   if (!tpl) throw new Error(`Unknown enemy template: ${templateId}`);
-  const maxHp = scaleEnemyMaxHp(tpl.maxHp, tpl.tier, seal);
+  const effectiveCtx: BalanceScalingContext | undefined = balanceCtx
+    ? { ...balanceCtx, tier: tpl.tier }
+    : undefined;
+  const maxHp = scaleEnemyMaxHp(tpl.maxHp, tpl.tier, seal, effectiveCtx);
   const idx = initialIntentOffset % tpl.intents.length;
   return {
     enemyId,
@@ -434,13 +454,14 @@ export function createEncounterEnemies(
   templateIds: string[],
   seal: SealLevel,
   startSeq = 1,
+  balanceCtx?: BalanceScalingContext,
 ): { enemies: EnemyState[]; nextSeq: number } {
   const seenCount = new Map<string, number>();
   let seq = startSeq;
   const enemies = templateIds.map((tid) => {
     const count = seenCount.get(tid) ?? 0;
     seenCount.set(tid, count + 1);
-    return createEnemyInstance(tid, `e_${seq++}`, seal, count);
+    return createEnemyInstance(tid, `e_${seq++}`, seal, count, undefined, balanceCtx);
   });
   return { enemies, nextSeq: seq };
 }

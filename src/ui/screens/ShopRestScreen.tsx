@@ -35,22 +35,58 @@ export function ShopScreen({
     <div
       style={{
         minHeight: '100vh',
-        padding: '28px 16px',
+        padding: '24px 16px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        background:
-          'radial-gradient(ellipse at 50% 15%, rgba(56, 189, 248, 0.14), transparent 55%), linear-gradient(180deg, #090e1c 0%, #121b30 55%, #070a14 100%)',
+        position: 'relative',
+        backgroundColor: '#0e0c12',
+        backgroundImage: "url('/art/bg-main-menu.jpg')",
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
       }}
     >
-      <div className="grimoire-panel" style={{ width: '100%', maxWidth: 1200, padding: '20px 22px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-          <div>
-            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', color: 'var(--gold-bright)', fontSize: 26 }}>
-              Arcane Merchant
-            </h2>
-            <div style={{ fontSize: 13, color: 'var(--parchment-muted)' }}>
-              Gold คงเหลือ: <strong style={{ color: '#fde68a' }}>{run.gold}</strong> • เด็คปัจจุบัน {run.deck.length} ใบ
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(ellipse at 50% 25%, rgba(22, 20, 27, 0.84) 0%, rgba(12, 11, 16, 0.97) 80%)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        className="grimoire-panel grimoire-folio-corners"
+        style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: 1200, padding: '20px 24px' }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 12,
+            paddingBottom: 14,
+            marginBottom: 16,
+            borderBottom: '1px solid rgba(182, 147, 87, 0.35)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="21" fill="#1b1822" stroke="#b69357" strokeWidth="1.4" />
+              <path d="M24 10v28M12 17h24M14 17l-4 11h8l-4-11zm20 0l-4 11h8l-4-11zM16 38h16" fill="none" stroke="#eadcc0" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 10.5, letterSpacing: '0.2em', color: 'var(--gold-antique)', textTransform: 'uppercase' }}>
+                Act {run.act} • Merchant Ledger
+              </div>
+              <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', color: 'var(--parchment-light)', fontSize: 24 }}>
+                Arcane Merchant
+              </h2>
+              <div style={{ fontSize: 12.5, color: 'var(--parchment-muted)', marginTop: 2 }}>
+                Gold คงเหลือ: <strong style={{ color: '#d5b87e' }}>{run.gold}</strong> • เด็คปัจจุบัน {run.deck.length} ใบ
+              </div>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -188,8 +224,20 @@ export function RestSiteScreen({ run, onRestHeal, onRestUpgrade }: Omit<RestEnco
           'radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.18), transparent 52%), linear-gradient(180deg, #090d1a 0%, #141724 100%)',
       }}
     >
-      <div className="grimoire-panel" style={{ maxWidth: 640, width: '100%', padding: 28, textAlign: 'center' }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', color: 'var(--gold-bright)', fontSize: 28 }}>
+      <div
+        className="grimoire-panel grimoire-folio-corners"
+        style={{ position: 'relative', zIndex: 2, maxWidth: 640, width: '100%', padding: 28, textAlign: 'center' }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
+          <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#1b1822" stroke="#b69357" strokeWidth="1.4" />
+            <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(182, 147, 87, 0.35)" strokeWidth="1" />
+            <path d="M32 14c5 7 9 12 9 19a9 9 0 1 1-18 0c0-7 4-12 9-19z" fill="#7f6132" stroke="#eadcc0" strokeWidth="1.5" />
+            <path d="M32 24c2.5 4 4 6.5 4 9.5a4 4 0 1 1-8 0c0-3 1.5-5.5 4-9.5z" fill="#eadcc0" />
+            <path d="M18 47h28" stroke="#b69357" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </div>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', color: 'var(--parchment-light)', fontSize: 26 }}>
           Sanctuary Rest Site
         </h2>
         <p style={{ color: 'var(--parchment-muted)', fontSize: 14, margin: '8px 0 22px' }}>
@@ -240,6 +288,79 @@ export function RestSiteScreen({ run, onRestHeal, onRestUpgrade }: Omit<RestEnco
   );
 }
 
+function EncounterObjectEmblem({ encounterId }: { encounterId: string | null }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+      <svg width="78" height="78" viewBox="0 0 80 80" aria-hidden="true">
+        <defs>
+          <radialGradient id="encMedallion" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stopColor="#27324a" />
+            <stop offset="100%" stopColor="#121017" />
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="36" fill="url(#encMedallion)" stroke="#b69357" strokeWidth="1.6" />
+        <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(182, 147, 87, 0.38)" strokeWidth="1" strokeDasharray="3 3" />
+
+        {encounterId === 'broken_sigil' ? (
+          /* Fractured Gold-and-Ink Arcane Seal */
+          <>
+            <polygon points="40,14 60,26 60,54 40,66 20,54 20,26" fill="#1a2234" stroke="#b69357" strokeWidth="1.8" />
+            <circle cx="40" cy="40" r="11" fill="none" stroke="#eadcc0" strokeWidth="1.4" />
+            <polyline points="26,20 38,36 33,44 52,60" fill="none" stroke="#0c0b10" strokeWidth="4" strokeLinecap="round" />
+            <polyline points="26,20 38,36 33,44 52,60" fill="none" stroke="#d5b87e" strokeWidth="1.5" strokeLinecap="round" />
+          </>
+        ) : encounterId === 'lost_satchel' ? (
+          /* Weathered Leather Satchel & Brass Buckle */
+          <>
+            <rect x="20" y="28" width="40" height="30" rx="5" fill="#2c211a" stroke="#b69357" strokeWidth="1.8" />
+            <path d="M20 34 Q40 44 60 34" fill="none" stroke="#b69357" strokeWidth="1.6" />
+            <rect x="35" y="37" width="10" height="9" rx="1.5" fill="#16141b" stroke="#eadcc0" strokeWidth="1.5" />
+            <path d="M30 28 C30 18, 50 18, 50 28" fill="none" stroke="#b69357" strokeWidth="1.8" />
+            <circle cx="53" cy="51" r="4.5" fill="#b69357" stroke="#eadcc0" strokeWidth="1" />
+          </>
+        ) : encounterId === 'tallow_scribe' ? (
+          /* Dripping Tallow Candle & Quill */
+          <>
+            <rect x="33" y="34" width="14" height="26" rx="2" fill="#eadcc0" stroke="#b69357" strokeWidth="1.4" />
+            <path d="M40 16 C44 22, 45 26, 40 31 C35 26, 36 22, 40 16Z" fill="#d5b87e" stroke="#fff6e3" strokeWidth="1.2" />
+            <path d="M22 60 H58" stroke="#b69357" strokeWidth="2" strokeLinecap="round" />
+            <path d="M54 22 C60 28, 56 42, 46 52" fill="none" stroke="#cbbda2" strokeWidth="1.8" strokeLinecap="round" />
+          </>
+        ) : encounterId === 'broken_writ' || encounterId === 'folded_letter' ? (
+          /* Wax-Sealed Parchment Writ / Folded Letter */
+          <>
+            <rect x="20" y="24" width="40" height="32" rx="2" fill="#241e19" stroke="#b69357" strokeWidth="1.6" />
+            <path d="M20 26 L40 42 L60 26" fill="none" stroke="#b69357" strokeWidth="1.4" />
+            <circle cx="40" cy="43" r="6.5" fill="#7a1f28" stroke="#eadcc0" strokeWidth="1.3" />
+          </>
+        ) : encounterId === 'blank_reliquary' ? (
+          /* Gothic Iron-and-Gold Reliquary Box */
+          <>
+            <polygon points="40,18 58,32 58,56 22,56 22,32" fill="#1e1b26" stroke="#b69357" strokeWidth="1.8" />
+            <line x1="22" y1="34" x2="58" y2="34" stroke="#b69357" strokeWidth="1.4" />
+            <circle cx="40" cy="45" r="5" fill="#27324a" stroke="#eadcc0" strokeWidth="1.4" />
+          </>
+        ) : encounterId === 'oath_of_embers' ? (
+          /* Smoldering Ember Chalice */
+          <>
+            <path d="M26 28 H54 L47 46 Q40 52 33 46 Z" fill="#36161a" stroke="#b69357" strokeWidth="1.6" />
+            <line x1="40" y1="49" x2="40" y2="60" stroke="#b69357" strokeWidth="2.4" />
+            <ellipse cx="40" cy="61" rx="12" ry="3" fill="#b69357" />
+            <path d="M40 14 C44 19, 44 23, 40 27 C36 23, 36 19, 40 14Z" fill="#d5b87e" />
+          </>
+        ) : (
+          /* Wayside Spring / Wellspring of Echoes: Rippling Stone Basin */
+          <>
+            <ellipse cx="40" cy="44" rx="20" ry="9" fill="#27324a" stroke="#b69357" strokeWidth="1.6" />
+            <ellipse cx="40" cy="44" rx="11" ry="4.5" fill="none" stroke="#eadcc0" strokeWidth="1.2" opacity="0.7" />
+            <path d="M40 18 C40 18 33 27 33 32 a7 7 0 0 0 14 0 C47 27 40 18 40 18Z" fill="#3d4f75" stroke="#eadcc0" strokeWidth="1.3" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+
 export function EncounterScreen({
   run,
   onOpenOffer,
@@ -271,42 +392,82 @@ export function EncounterScreen({
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
-        background:
-          'radial-gradient(circle at 50% 30%, rgba(139, 92, 246, 0.16), transparent 55%), linear-gradient(180deg, #090d1a 0%, #12172b 100%)',
+        position: 'relative',
+        backgroundColor: '#0e0c12',
+        backgroundImage: "url('/art/bg-main-menu.jpg')",
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
       }}
     >
       <div
-        className="grimoire-panel"
+        aria-hidden="true"
         style={{
-          maxWidth: offer ? 820 : 620,
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(ellipse at 50% 35%, rgba(22, 20, 27, 0.84) 0%, rgba(12, 11, 16, 0.97) 78%)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        className="grimoire-panel grimoire-folio-corners"
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          maxWidth: offer ? 840 : 620,
           width: '100%',
-          padding: '24px 26px',
+          padding: '26px 28px',
           textAlign: 'center',
         }}
       >
+        <EncounterObjectEmblem encounterId={encId} />
         <div
           style={{
-            display: 'inline-block',
-            padding: '3px 12px',
-            borderRadius: 999,
-            background: 'rgba(139, 92, 246, 0.18)',
-            border: '1px solid rgba(201, 166, 107, 0.45)',
-            color: 'var(--gold-bright)',
+            fontFamily: 'var(--font-display)',
+            color: 'var(--gold-antique)',
             fontSize: 11,
-            letterSpacing: '0.08em',
+            letterSpacing: '0.2em',
             textTransform: 'uppercase',
-            marginBottom: 10,
+            marginBottom: 4,
           }}
         >
-          Random Encounter • Act {run.act}
+          Illuminated Encounter • Act {run.act}
         </div>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', color: 'var(--gold-bright)', fontSize: 26 }}>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', color: 'var(--parchment-light)', fontSize: 26 }}>
           {enc?.name ?? encId}
         </h2>
-        <div style={{ fontSize: 12.5, color: 'var(--parchment-muted)', marginTop: 6 }}>
-          HP {run.hp}/{run.maxHp} • Gold {run.gold} • เด็ค {run.deck.length} ใบ
+        <div
+          style={{
+            display: 'inline-flex',
+            gap: 10,
+            marginTop: 8,
+            padding: '4px 12px',
+            borderRadius: 2,
+            background: 'rgba(14, 12, 18, 0.85)',
+            border: '1px solid rgba(182, 147, 87, 0.35)',
+            fontSize: 12,
+            color: 'var(--parchment-mid)',
+          }}
+        >
+          <span>HP <strong style={{ color: '#fca5a5' }}>{run.hp}/{run.maxHp}</strong></span>
+          <span>•</span>
+          <span>Gold <strong style={{ color: '#d5b87e' }}>{run.gold}</strong></span>
+          <span>•</span>
+          <span>เด็ค <strong>{run.deck.length}</strong> ใบ</span>
         </div>
-        <p style={{ color: 'var(--parchment)', fontSize: 14, lineHeight: 1.6, margin: '12px 0 20px' }}>
+        <p
+          style={{
+            color: 'var(--parchment-light)',
+            fontSize: 14,
+            lineHeight: 1.65,
+            margin: '14px auto 20px',
+            maxWidth: 500,
+            padding: '10px 14px',
+            background: 'rgba(14, 12, 18, 0.72)',
+            borderTop: '1px solid rgba(182, 147, 87, 0.25)',
+            borderBottom: '1px solid rgba(182, 147, 87, 0.25)',
+          }}
+        >
           {enc?.description ?? 'เหตุการณ์สุ่มระหว่างการเดินทาง'}
         </p>
 

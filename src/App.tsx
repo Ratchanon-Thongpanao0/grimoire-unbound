@@ -20,6 +20,8 @@ import {
 } from './engine/run.ts';
 import type { CombatState, RunState, SealLevel } from './engine/types.ts';
 import { DeckViewerModal } from './ui/components/DeckViewerModal.tsx';
+import { HowToPlayModal } from './ui/components/HowToPlayModal.tsx';
+import { ModalFrame } from './ui/components/KeywordTooltip.tsx';
 import { SettingsModal } from './ui/components/SettingsModal.tsx';
 import { AdventureMapScreen } from './ui/screens/AdventureMapScreen.tsx';
 import { BattleScreen } from './ui/screens/BattleScreen.tsx';
@@ -27,12 +29,15 @@ import { CardRewardScreen } from './ui/screens/CardRewardScreen.tsx';
 import { MainMenu } from './ui/screens/MainMenu.tsx';
 import { RunResultScreen } from './ui/screens/RunResultScreen.tsx';
 import { EncounterScreen, RestSiteScreen, ShopScreen } from './ui/screens/ShopRestScreen.tsx';
+import { TutorialScreen } from './ui/screens/TutorialScreen.tsx';
 import {
   clearActiveRun,
   loadActiveRun,
   loadSettings,
+  loadTutorialStatus,
   saveActiveRun,
   saveSettings,
+  saveTutorialStatus,
   type GameSettings,
 } from './ui/storage/runStorage.ts';
 
@@ -41,7 +46,7 @@ ensureCardEffectsRegistered();
 const CardCollectionScreen = lazy(() => import('./ui/screens/CardCollectionScreen.tsx'));
 const TestHarness = lazy(() => import('./ui/debug/TestHarness.tsx'));
 
-type AppView = 'menu' | 'run' | 'collection' | 'debug';
+type AppView = 'menu' | 'run' | 'collection' | 'tutorial' | 'debug';
 
 function cloneRun(r: RunState): RunState {
   const safe: RunState = r.activeCombat
@@ -62,7 +67,11 @@ export default function App() {
   const [savedRun, setSavedRun] = useState<RunState | null>(() => loadActiveRun());
   const [activeRun, setActiveRun] = useState<RunState | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [showDeckViewer, setShowDeckViewer] = useState(false);
+  const [showWelcomeTutorial, setShowWelcomeTutorial] = useState(
+    () => loadTutorialStatus() === 'unseen' && !loadActiveRun(),
+  );
 
   // Sync settings to DOM attributes & LocalStorage
   useEffect(() => {
@@ -148,6 +157,7 @@ export default function App() {
           onCombatChange={handleCombatChange}
           onCombatComplete={handleCombatComplete}
           onOpenDeckViewer={() => setShowDeckViewer(true)}
+          onOpenHowToPlay={() => setShowHowToPlay(true)}
           onOpenSettings={() => setShowSettings(true)}
           onReturnMenu={() => setView('menu')}
         />
@@ -262,6 +272,7 @@ export default function App() {
         run={activeRun}
         onSelectNode={handleSelectMapNode}
         onOpenDeckViewer={() => setShowDeckViewer(true)}
+        onOpenHowToPlay={() => setShowHowToPlay(true)}
         onOpenSettings={() => setShowSettings(true)}
         onReturnMenu={() => setView('menu')}
       />
@@ -277,11 +288,33 @@ export default function App() {
           onNewAdventure={handleStartNewAdventure}
           onContinueAdventure={handleContinueAdventure}
           onOpenCollection={() => setView('collection')}
+          onOpenHowToPlay={() => setShowHowToPlay(true)}
+          onStartTutorial={() => {
+            setShowWelcomeTutorial(false);
+            setView('tutorial');
+          }}
           onOpenSettings={() => setShowSettings(true)}
         />
       )}
 
       {view === 'run' && renderActiveRunScreen()}
+
+      {view === 'tutorial' && (
+        <TutorialScreen
+          onCompleteStartRun={() => {
+            saveTutorialStatus('completed');
+            handleStartNewAdventure(`GRIM-${Math.floor(1000 + Math.random() * 9000)}`, 0);
+          }}
+          onCompleteReturnMenu={() => {
+            saveTutorialStatus('completed');
+            setView('menu');
+          }}
+          onSkip={() => {
+            saveTutorialStatus('skipped');
+            setView('menu');
+          }}
+        />
+      )}
 
       {view === 'collection' && (
         <Suspense
@@ -311,9 +344,48 @@ export default function App() {
         <SettingsModal
           settings={settings}
           onChange={setSettings}
+          onOpenHowToPlay={() => setShowHowToPlay(true)}
           onOpenDebugHarness={() => setView('debug')}
           onClose={() => setShowSettings(false)}
         />
+      )}
+
+      {showHowToPlay && <HowToPlayModal onClose={() => setShowHowToPlay(false)} />}
+
+      {view === 'menu' && showWelcomeTutorial && (
+        <ModalFrame
+          title="ยินดีต้อนรับสู่ Grimoire: Unbound"
+          subtitle="คำแนะนำสำหรับผู้เล่นใหม่ — ใช้เวลาเพียง 3 นาทีในการเรียนรู้การต่อสู้และระบบการ์ด"
+          onClose={() => {
+            saveTutorialStatus('skipped');
+            setShowWelcomeTutorial(false);
+          }}
+          maxWidth={500}
+        >
+          <p style={{ margin: '0 0 18px', fontSize: 13.5, lineHeight: 1.6, color: 'var(--parchment-mid)' }}>
+            ต้องการเริ่ม <strong>Interactive Tutorial</strong> เพื่อทดลองเล่นการ์ด โจมตี ป้องกัน ใช้ Keyword และทำ Combo จริงก่อนออกผจญภัยหรือไม่? (สามารถกลับมาเล่นซ้ำได้ตลอดจากหน้า Main Menu)
+          </p>
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <button
+              className="g-btn"
+              onClick={() => {
+                saveTutorialStatus('skipped');
+                setShowWelcomeTutorial(false);
+              }}
+            >
+              Skip Tutorial
+            </button>
+            <button
+              className="g-btn g-btn-gold"
+              onClick={() => {
+                setShowWelcomeTutorial(false);
+                setView('tutorial');
+              }}
+            >
+              Start Tutorial →
+            </button>
+          </div>
+        </ModalFrame>
       )}
 
       {showDeckViewer && activeRun && (

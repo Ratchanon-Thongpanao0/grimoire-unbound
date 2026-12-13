@@ -17,6 +17,31 @@ export const DEFAULT_SETTINGS: GameSettings = {
 
 const ACTIVE_RUN_KEY = 'grimoire_active_run_v1';
 const SETTINGS_KEY = 'grimoire_settings_v1';
+const TUTORIAL_STATUS_KEY = 'grimoire_tutorial_status_v1';
+
+export type TutorialStatus = 'unseen' | 'completed' | 'skipped';
+
+export function loadTutorialStatus(): TutorialStatus {
+  const storage = getStorage();
+  if (!storage) return 'unseen';
+  try {
+    const val = storage.getItem(TUTORIAL_STATUS_KEY);
+    if (val === 'completed' || val === 'skipped') return val;
+    return 'unseen';
+  } catch {
+    return 'unseen';
+  }
+}
+
+export function saveTutorialStatus(status: TutorialStatus): void {
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(TUTORIAL_STATUS_KEY, status);
+  } catch {
+    // ignore
+  }
+}
 
 function getStorage(): Storage | null {
   try {

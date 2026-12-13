@@ -122,6 +122,7 @@ export default function TestHarness({ onExit }: { onExit?: () => void }) {
   const [selectedEnemyId, setSelectedEnemyId] = useState<string | undefined>(undefined);
   const [selectedAllyId, setSelectedAllyId] = useState<string | undefined>(undefined);
   const [payHpOpt, setPayHpOpt] = useState(true);
+  const [targetHandOpt, setTargetHandOpt] = useState<string>('__AUTO__');
   const [combatError, setCombatError] = useState<string | null>(null);
   const [showPile, setShowPile] = useState<'none' | 'draw' | 'discard' | 'exhaust'>('none');
 
@@ -212,6 +213,12 @@ export default function TestHarness({ onExit }: { onExit?: () => void }) {
       targetEnemyId: aliveTarget?.enemyId,
       secondaryEnemyId: secondAlive?.enemyId,
       targetAllyId: selectedAllyId ?? working.allies[0]?.unitId,
+      targetHandInstanceId:
+        targetHandOpt === '__AUTO__'
+          ? undefined
+          : targetHandOpt === '__SKIP__'
+            ? ''
+            : targetHandOpt,
       payHp: payHpOpt,
       interactive: true,
     };
@@ -701,6 +708,20 @@ export default function TestHarness({ onExit }: { onExit?: () => void }) {
             <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
               <div className="row">
                 <strong>Hand ({combat.hand.length}/10)</strong>
+                <select
+                  value={targetHandOpt}
+                  onChange={(e) => setTargetHandOpt(e.target.value)}
+                  title="Hand target for cards like Emergency Lesson (NTR-18) or Margin Note (ARC-04)"
+                  style={{ fontSize: 11.5 }}
+                >
+                  <option value="__AUTO__">Hand Target: Auto (ใบแรก)</option>
+                  <option value="__SKIP__">Hand Target: Skip / ไม่เลือก (NTR-18, ARC-04)</option>
+                  {combat.hand.map((hc) => (
+                    <option key={hc.instanceId} value={hc.instanceId}>
+                      Target: {getCardDef(hc.cardId).name} ({hc.cardId})
+                    </option>
+                  ))}
+                </select>
                 <button
                   className="btn"
                   onClick={() => setShowPile(showPile === 'draw' ? 'none' : 'draw')}

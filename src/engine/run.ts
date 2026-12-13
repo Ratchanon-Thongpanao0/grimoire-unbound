@@ -259,8 +259,15 @@ export function enterMapNode(run: RunState, nodeId: string): { ok: boolean; reas
       tplIds = [node.bossTemplateId ?? run.actBossId[run.act]];
     }
 
-    const { enemies, nextSeq } = createEncounterEnemies(tplIds, run.seal, 1);
-    const fightIndex = run.stage; // Stage 1..2 are early Act I fights
+    const actNormalFightsDone = run.mapNodes.filter(
+      (n) => n.act === run.act && n.completed && n.roomType === 'Normal',
+    ).length;
+    const fightIndex = node.roomType === 'Normal' ? actNormalFightsDone + 1 : run.stage;
+    const { enemies, nextSeq } = createEncounterEnemies(tplIds, run.seal, 1, {
+      act: run.act,
+      tier: node.roomType,
+      fightIndexInAct: fightIndex,
+    });
     run.activeCombat = createCombatState({
       act: run.act,
       fightIndexInAct: fightIndex,

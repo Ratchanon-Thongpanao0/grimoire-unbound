@@ -8,6 +8,8 @@ interface MainMenuProps {
   onNewAdventure: (seed: string, seal: SealLevel) => void;
   onContinueAdventure: () => void;
   onOpenCollection: () => void;
+  onOpenHowToPlay: () => void;
+  onStartTutorial: () => void;
   onOpenSettings: () => void;
 }
 
@@ -24,6 +26,8 @@ export function MainMenu({
   onNewAdventure,
   onContinueAdventure,
   onOpenCollection,
+  onOpenHowToPlay,
+  onStartTutorial,
   onOpenSettings,
 }: MainMenuProps) {
   const [showNewModal, setShowNewModal] = useState(false);
@@ -176,6 +180,15 @@ export function MainMenu({
             <button className="menu-ribbon-btn" onClick={onOpenCollection}>
               <span>Card Collection</span>
             </button>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <button className="menu-ribbon-btn" style={{ minHeight: 44, fontSize: 14, padding: '8px 12px' }} onClick={onOpenHowToPlay}>
+                <span>How to Play</span>
+              </button>
+              <button className="menu-ribbon-btn" style={{ minHeight: 44, fontSize: 14, padding: '8px 12px' }} onClick={onStartTutorial}>
+                <span>Tutorial</span>
+              </button>
+            </div>
 
             <button className="menu-ribbon-btn" onClick={onOpenSettings}>
               <span>Settings</span>

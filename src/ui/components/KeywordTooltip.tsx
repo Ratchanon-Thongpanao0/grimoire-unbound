@@ -139,7 +139,7 @@ export function ModalFrame({ title, subtitle, onClose, children, maxWidth = 780 
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="grimoire-panel g-modal-card"
+        className="grimoire-panel grimoire-folio-corners g-modal-card"
         style={{ maxWidth, outline: 'none' }}
       >
         <div

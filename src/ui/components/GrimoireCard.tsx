@@ -1,4 +1,5 @@
 import type { CSSProperties, PointerEvent } from 'react';
+import { getCardKeywordEntries } from '../../data/keywords.ts';
 import { getCardDef, getEffectiveManaCost } from '../../engine/catalog.ts';
 import type { CardDefinition, CardInstance } from '../../engine/types.ts';
 import { RARITY_THEMES, SCHOOL_THEMES } from '../theme/schools.ts';
@@ -51,6 +52,8 @@ export function GrimoireCard({
 
   const schoolTheme = SCHOOL_THEMES[def.school];
   const rarityTheme = RARITY_THEMES[def.rarity];
+  const keywordEntries = getCardKeywordEntries(def);
+  const hasKeywords = keywordEntries.length > 0;
 
   const cssVars = {
     '--card-school': schoolTheme.primary,
@@ -74,6 +77,7 @@ export function GrimoireCard({
         'g-card',
         sizeClass,
         rarityClass,
+        hasKeywords ? 'has-keywords' : '',
         isMirage ? 'is-mirage' : '',
         selected ? 'is-selected' : '',
         !playable ? 'is-unplayable' : '',
@@ -182,8 +186,31 @@ export function GrimoireCard({
         </span>
       </div>
 
-      {/* Effect Scroll Area */}
-      <div className="g-card-desc">{isUpgraded ? def.upgradedEffect : def.effect}</div>
+      {/* Effect Scroll Area + Inline Keyword Reminder Text (TCG Style) */}
+      <div className="g-card-desc">
+        <div className="g-card-effect-main">
+          {isUpgraded ? def.upgradedEffect : def.effect}
+        </div>
+        {hasKeywords && (
+          <>
+            <div className="g-card-kw-divider" aria-hidden="true">
+              <span />
+              <i>◆</i>
+              <span />
+            </div>
+            <div className="g-card-kw-list">
+              {keywordEntries.map((kw) => (
+                <div key={kw.id} className="g-card-kw-item">
+                  <span className="g-card-kw-name" style={{ color: kw.color }}>
+                    {kw.icon} {kw.name}
+                  </span>
+                  <span> — {kw.shortDescription}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
 
       {/* Footer */}
       <div className="g-card-footer">

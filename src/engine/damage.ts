@@ -126,7 +126,11 @@ export function computeEnemyAttackHitDamage(
   targetIsPlayer: boolean,
   applyFreeze: boolean,
 ): { finalDamage: number; usedVulnerable: boolean } {
-  const scaledBase = scaleEnemyBaseAttack(basePrintedDamage, state.seal);
+  const scaledBase = scaleEnemyBaseAttack(basePrintedDamage, state.seal, {
+    act: state.act,
+    tier: enemy.tier,
+    fightIndexInAct: state.fightIndexInAct,
+  });
   const pressure = getPressureBonus(state.turn, state.seal);
   const raw = scaledBase + enemy.force + pressure;
 

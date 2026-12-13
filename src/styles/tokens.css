@@ -1,26 +1,33 @@
 :root {
   color-scheme: dark;
 
-  /* Natural Grounded Dark High Fantasy Palette (No Neon) */
-  --bg-abyss: #080a0f;
-  --bg-stone: #11151f;
-  --bg-slate: #181d29;
+  /* Gothic Illuminated Grimoire Palette (The Black Hours — Morgan MS M.493) */
+  --leather-black: #16141b;
+  --leather-deep: #0e0c12;
+  --midnight-ink: #27324a;
+  --midnight-ink-deep: #1a2234;
+
+  --bg-abyss: #0c0b10;
+  --bg-stone: #16141b;
+  --bg-slate: #1d1b25;
   --bg-wood: #1c1714;
 
-  --gold-antique: #b89454;
-  --gold-burnished: #d9bc82;
-  --gold-dark: #6b522a;
-  --iron-dark: #2a303d;
-  --iron-rim: #4b5363;
+  --gold-antique: #b69357;
+  --gold-burnished: #d5b87e;
+  --gold-bright: #eadcc0;
+  --gold-dark: #6b5430;
+  --iron-dark: #252330;
+  --iron-rim: #6b5430;
 
-  --parchment-light: #e8dec8;
-  --parchment-mid: #c5b89e;
-  --parchment-ink: #1e1812;
-  --parchment-dim: #8a7f6d;
+  --parchment-light: #eadcc0;
+  --parchment-mid: #cbbda2;
+  --parchment-muted: #a79c87;
+  --parchment-ink: #16141b;
+  --parchment-dim: #817867;
 
-  --crimson-wax: #8c2323;
-  --crimson-bright: #b83232;
-  --sapphire-mana: #2c5da9;
+  --crimson-wax: #7a1f28;
+  --crimson-bright: #a82e39;
+  --sapphire-mana: #27324a;
   --emerald-heal: #2b8a64;
 
   /* Typography */
@@ -31,10 +38,10 @@
   /* Motion Scale */
   --anim-scale: 1;
 
-  /* Tactile Shadows */
-  --shadow-heavy: 0 18px 40px rgba(0, 0, 0, 0.78), 0 4px 12px rgba(0, 0, 0, 0.55);
-  --shadow-card: 0 14px 28px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.6);
-  --inset-brass: inset 0 1px 0 rgba(217, 188, 130, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  /* Tactile Bookbinding Shadows */
+  --shadow-heavy: 0 20px 44px rgba(0, 0, 0, 0.82), 0 4px 14px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 14px 28px rgba(0, 0, 0, 0.74), 0 2px 6px rgba(0, 0, 0, 0.62);
+  --inset-brass: inset 0 1px 0 rgba(234, 220, 192, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.7);
 }
 
 [data-anim-speed='fast'] {

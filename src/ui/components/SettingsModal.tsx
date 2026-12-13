@@ -4,6 +4,7 @@ import { ModalFrame } from './KeywordTooltip.tsx';
 interface SettingsModalProps {
   settings: GameSettings;
   onChange: (next: GameSettings) => void;
+  onOpenHowToPlay?: () => void;
   onOpenDebugHarness: () => void;
   onClose: () => void;
 }
@@ -11,6 +12,7 @@ interface SettingsModalProps {
 export function SettingsModal({
   settings,
   onChange,
+  onOpenHowToPlay,
   onOpenDebugHarness,
   onClose,
 }: SettingsModalProps) {
@@ -98,6 +100,18 @@ export function SettingsModal({
             style={{ width: 18, height: 18 }}
           />
         </label>
+
+        {onOpenHowToPlay && (
+          <button
+            className="g-btn g-btn-arcane"
+            onClick={() => {
+              onClose();
+              onOpenHowToPlay();
+            }}
+          >
+            📖 How to Play (คู่มือการเล่น &amp; สารานุกรม Keyword)
+          </button>
+        )}
 
         <details
           style={{
