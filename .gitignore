@@ -34,3 +34,6 @@ coverage/
 .DS_Store
 Thumbs.db
 *.local
+
+# Pitch video production artifacts (excluded from Git)
+Grimoire-Pitch/
